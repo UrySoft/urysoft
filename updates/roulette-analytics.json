@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "app": "roulette-analytics",
   "status": "published",
-  "versionName": "1.1.29",
-  "versionCode": 36,
-  "downloadUrl": "https://github.com/UrySoft/urysoft/releases/download/roulette-analytics-1.1.29/Roulette-Analytics-1.1.29.apk",
-  "sha256": "58cd497c930fd9d831225d84bf15afa14299739c4665b9b5d1ca1e689a4c1327",
+  "versionName": "1.1.31",
+  "versionCode": 38,
+  "downloadUrl": "https://github.com/UrySoft/urysoft/releases/download/roulette-analytics-1.1.31/Roulette-Analytics-1.1.31.apk",
+  "sha256": "ed01819ccf715263b3bcd841e020e32e8a2c0a94b0eafc2c5643e486e687e2ea",
   "mandatory": false,
   "changelog": {
-    "es": "Canal directo de UrySoft. Comprobación de actualizaciones al abrir la app y desde Ajustes.",
-    "ca": "Canal directe d’UrySoft. Comprovació d’actualitzacions en obrir l’app i des de Configuració.",
-    "en": "UrySoft direct channel. Checks for updates on opening the app and from Settings."
+    "es": "Caballos y cuadros en el tapete. Calcula los diez niveles de riesgo en una consulta por tirada.",
+    "ca": "Cavalls i quadres al tapet. Calcula els deu nivells de risc en una sola consulta per tirada.",
+    "en": "Splits and corners on the table. Calculate all ten risk levels in a single request per spin."
   }
 }
