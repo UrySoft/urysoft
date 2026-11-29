@@ -1,0 +1,34 @@
+name: Publish Roulette Analytics 1.1.31
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-roulette-analytics-1.1.31.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APK: descargas/roulette-analytics/Roulette-Analytics-1.1.31.apk
+      TAG: roulette-analytics-1.1.31
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the signed installer digest
+        run: echo "ed01819ccf715263b3bcd841e020e32e8a2c0a94b0eafc2c5643e486e687e2ea  $APK" | sha256sum -c -
+      - name: Publish the Android download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK"
+          else
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --latest=false \
+              --title "Roulette Analytics 1.1.31" \
+              --notes "Caballos y cuadros en el tapete interactivo. Compara los diez niveles de riesgo en una sola consulta por tirada."
+          fi
