@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "app": "camery",
   "status": "published",
-  "versionCode": 9,
-  "versionName": "0.7.0",
-  "downloadUrl": "https://urysoft.pages.dev/descargas/camery/Camery-0.7.0.apk",
+  "versionCode": 10,
+  "versionName": "0.7.1",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/camery/Camery-0.7.1.apk",
   "sizeBytes": 10358609,
-  "sha256": "54e6177a7eafce6fc93c8e18a2e368bb216804bf8d8cd736af5fce9fef06fc8e",
+  "sha256": "6e0582e2a01590fa8c373843e12ce727e7e17e85538e241a3ae73f6379eeb766",
   "mandatory": false,
   "changelog": {
-    "es": "Cámaras ilimitadas. Las dos primeras se ven sin marca. Camery Premium quita la marca UrySoft de las demás por 6 € al año con PayPal. Camery comprueba las nuevas versiones al abrirse.",
-    "ca": "Càmeres il·limitades. Les dues primeres es veuen sense marca. Camery Premium treu la marca UrySoft de les altres per 6 € l'any amb PayPal. Camery comprova si hi ha versions noves quan s'obre.",
-    "en": "Add as many cameras as you like. Your first two have no watermark. Camery Premium removes the UrySoft watermark from the rest for €6 a year with PayPal. Camery checks for updates when you open it."
+    "es": "Activa o restaura Camery Premium con el comercio de UrySoft. Un único pago anual de 6 € por PayPal quita la marca desde la tercera cámara.",
+    "ca": "Activa o recupera Camery Premium amb el comerç d'UrySoft. Un pagament únic anual de 6 € per PayPal treu la marca a partir de la tercera càmera.",
+    "en": "Activate or restore Camery Premium with the UrySoft merchant account. One annual €6 PayPal payment removes the watermark from your third camera onwards."
   }
 }
