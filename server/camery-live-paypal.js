@@ -25,7 +25,18 @@ export function paypal(env,send=fetch){
     // Workers supports manual/follow, not redirect:error. Reject every non-2xx
     // response before reading it; never forward Authorization to another host.
     const response=await send(base+path,{...options,redirect:'manual',signal:AbortSignal.timeout(12000)});
-    if(!response.ok){ const error=new PaymentError('PAYPAL_REQUEST_FAILED',response.status===429?503:502);error.providerStatus=response.status;throw error; }
+    if(!response.ok){
+      const error=new PaymentError('PAYPAL_REQUEST_FAILED',response.status===429?503:502);
+      error.providerStatus=response.status;
+      error.operation=path.includes('/oauth2/')?'merchant_authorization':path.includes('/catalogs/')?'product':path.includes('/plans')?'plan':path.includes('/webhooks')?'webhook':'payment';
+      try{
+        const details=await response.json();
+        const code=details?.details?.[0]?.issue||details?.name||details?.error;
+        const safe=['AUTHENTICATION_FAILURE','INVALID_CLIENT','INVALID_REQUEST','INVALID_PARAMETER_VALUE','INVALID_PARAMETER_SYNTAX','INVALID_RESOURCE_ID','RESOURCE_NOT_FOUND','PERMISSION_DENIED','NOT_AUTHORIZED','UNPROCESSABLE_ENTITY','VALIDATION_ERROR','INVALID_SECURITY_CONTEXT','WEBHOOK_NUMBER_LIMIT_EXCEEDED','WEBHOOK_URL_ALREADY_EXISTS','INVALID_REQUEST_PARAMETER','MISSING_REQUIRED_PARAMETER','INTERNAL_SERVER_ERROR','INSUFFICIENT_PRIVILEGES'];
+        if(typeof code==='string'&&safe.includes(code.toUpperCase()))error.providerCode=code.toUpperCase();
+      }catch{}
+      throw error;
+    }
     if(response.status===204)return null;
     const text=await response.text();
     if(text.length>262144)throw new PaymentError('PAYPAL_RESPONSE_TOO_LARGE');

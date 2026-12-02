@@ -29,7 +29,16 @@ async function reconcile(env,row,force=false,now=Date.now()){
   await env.PREMIUM_DB.prepare('UPDATE camery_checkouts SET status=?,paid_until=?,verified_at=? WHERE account_id=? AND subscription_id=? AND verified_at<=?').bind(subscription.status,until,now,row.account_id,row.subscription_id,now).run();
   return env.PREMIUM_DB.prepare('SELECT * FROM camery_checkouts WHERE account_id=?').bind(row.account_id).first();
 }
-export async function liveRequest({request,env,params}){
+export const LICENSE_FORMAT=3;
+export const checkoutHash=code=>sha256('com.urysoft.camery:checkout:v3:'+code);
+export async function deviceInput(request){
+  if(request.method!=='POST')bad('METHOD_NOT_ALLOWED',405);
+  if(!/^Bearer cp_[A-Za-z0-9_-]{43}$/.test(request.headers.get('Authorization')||''))bad('DEVICE_TOKEN_REQUIRED',401);
+  const data=await body(request);
+  if(data.licenseFormat!==LICENSE_FORMAT)bad('UPDATE_REQUIRED',426);
+  return data;
+}
+export async function liveRequest({request,env,params,deviceData}){
   const path=(params.path||[]).join('/'),now=Date.now();
   if(!env.PREMIUM_DB||!env.CAMERY_GOOGLE_CLIENT_ID||!env.CAMERY_LICENSE_PRIVATE_KEY||env.CAMERY_PREMIUM_ENABLED!=='live'||env.PAYPAL_ENVIRONMENT!=='live')return json({error:'PREMIUM_NOT_AVAILABLE'},503);
   const receiptGet=path==='receipt'&&request.method==='GET';
@@ -48,7 +57,8 @@ export async function liveRequest({request,env,params}){
   }
   try{
     if(receiptGet){const session=await receiptSession(db,request,now);return await receiptFor(session.account_id,session.request_id);}
-    const data=await body(request);
+    const isDevice=['device/start','device/status'].includes(path);
+    const data=isDevice?(deviceData||await deviceInput(request)):await body(request);
     if(path==='webhook'){
       const api=paypal(env);if(!await api.verifyWebhook(request.headers,data))bad('INVALID_WEBHOOK',401);
       if(typeof data.id!=='string'||data.id.length>100)bad('INVALID_EVENT');
@@ -75,13 +85,12 @@ export async function liveRequest({request,env,params}){
     const rate=await db.prepare('INSERT INTO camery_limits(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 WHERE count<120 RETURNING count').bind(ip,now+7200000).first();
     if(!rate)bad('TRY_LATER',429);
     await db.prepare('DELETE FROM camery_limits WHERE expires<?').bind(now).run();
-    if(['device/start','device/status'].includes(path)){
+    if(isDevice){
       const token=request.headers.get('Authorization')?.match(/^Bearer (cp_[A-Za-z0-9_-]{43})$/)?.[1];
       if(!token)bad('DEVICE_TOKEN_REQUIRED',401);
       const device=await sha256(token);
       if(path==='device/start'){
-        if(data.licenseFormat!==2)bad('UPDATE_REQUIRED',426);
-        const code=randomToken(),hash=await sha256(code),mode=data.mode==='restore'?'restore':'subscribe',lang=['ca','en'].includes(data.lang)?data.lang:'es';
+        const code=randomToken(),hash=await checkoutHash(code),mode=data.mode==='restore'?'restore':'subscribe',lang=['ca','en'].includes(data.lang)?data.lang:'es';
         await db.prepare('DELETE FROM camery_challenges WHERE expires_at<?').bind(now).run();
         await db.prepare('INSERT OR IGNORE INTO camery_devices(device_id,created_at) VALUES(?,?)').bind(device,now).run();
         await db.batch([
@@ -99,7 +108,7 @@ export async function liveRequest({request,env,params}){
       return json({state:license?'premium':pending?'pending_payment':'free',license,paidThrough:row?.paid_until||null,renewing:row?.status==='ACTIVE',environment:'live'});
     }
     if(!/^[A-Za-z0-9_-]{43}$/.test(data.code||''))bad('INVALID_LINK');
-    const codeHash=await sha256(data.code);
+    const codeHash=await checkoutHash(data.code);
     let challenge=await db.prepare('SELECT * FROM camery_challenges WHERE code_hash=? AND expires_at>?').bind(codeHash,now).first();
     if(!challenge)bad('LINK_EXPIRED',410);
     if(path==='session')return json({googleClientId:env.CAMERY_GOOGLE_CLIENT_ID,nonce:codeHash,mode:challenge.mode,environment:'live',signedIn:!!challenge.account_id});
