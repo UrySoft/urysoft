@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "app": "camery",
+  "status": "published",
+  "versionCode": 9,
+  "versionName": "0.7.0",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/camery/Camery-0.7.0.apk",
+  "sizeBytes": 10358609,
+  "sha256": "54e6177a7eafce6fc93c8e18a2e368bb216804bf8d8cd736af5fce9fef06fc8e",
+  "mandatory": false,
+  "changelog": {
+    "es": "Cámaras ilimitadas. Las dos primeras se ven sin marca. Camery Premium quita la marca UrySoft de las demás por 6 € al año con PayPal. Camery comprueba las nuevas versiones al abrirse.",
+    "ca": "Càmeres il·limitades. Les dues primeres es veuen sense marca. Camery Premium treu la marca UrySoft de les altres per 6 € l'any amb PayPal. Camery comprova si hi ha versions noves quan s'obre.",
+    "en": "Add as many cameras as you like. Your first two have no watermark. Camery Premium removes the UrySoft watermark from the rest for €6 a year with PayPal. Camery checks for updates when you open it."
+  }
+}
