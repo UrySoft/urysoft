@@ -1,3 +1,5 @@
+import { issueCameryLicense } from './camery-live-license.js';
+import { checkedKey } from './camery-live-profile.js';
 import { issueStorageyLicense } from './storagey-live-license.js';
 import { issueTeclaIRCLicense } from './teclairc-live-license.js';
 import { issueMinairoLicense } from './minairo-live-license.js';
@@ -5,6 +7,7 @@ import { issueFolderyLicense } from './foldery-live-license.js';
 import { issueWidgeryLicense } from './widgery-live-license.js';
 
 export const catalog = Object.freeze({
+  camery: { app: 'com.urysoft.camery', prefix: 'cp_', env: 'CAMERY', issue: issueCameryLicense },
   storagey: { app: 'com.urysoft.storagey', prefix: 'sp_', env: 'STORAGEY', issue: issueStorageyLicense },
   teclairc: { app: 'com.urysoft.uryirc', prefix: 'ti_', env: 'TECLAIRC', issue: issueTeclaIRCLicense },
   minairo: { app: 'com.urysoft.minairo', prefix: 'mp_', env: 'MINAIRO', issue: issueMinairoLicense },
@@ -78,14 +81,15 @@ export async function playRequest({ request, env, params }, fetcher = fetch, now
   const entry = Object.hasOwn(catalog, params.app) ? catalog[params.app] : null;
   if (!entry) return response({ error: 'UNKNOWN_APP' }, 404);
   const product = entry.product ?? defaultProduct;
-  const signer = env[entry.env + '_LIVE_LICENSE_PRIVATE_KEY'];
+  const camery = entry === catalog.camery;
+  const signer = camery ? env.STORAGEY_LIVE_LICENSE_PRIVATE_KEY : env[entry.env + '_LIVE_LICENSE_PRIVATE_KEY'];
   const appAccount = env[entry.env + '_PLAY_SERVICE_ACCOUNT'];
   const appEnabled = env[entry.env + '_PLAY_BILLING_ENABLED'];
   const appConfigured = appAccount !== undefined || appEnabled !== undefined;
   const google = serviceAccount(appConfigured ? appAccount : env.GOOGLE_PLAY_SERVICE_ACCOUNT);
   const enabled = appConfigured ? appEnabled : env.GOOGLE_PLAY_BILLING_ENABLED;
-  const db = env[entry.env + '_LIVE_DB'];
-  const ready = enabled === 'yes' && !!google && !!signer && !!db;
+  const db = env[entry.env + '_LIVE_DB'] ?? (camery ? env.STORAGEY_LIVE_DB : undefined);
+  const ready = enabled === 'yes' && !!google && !!signer && !!db && (!camery || await checkedKey(signer));
   if (request.method === 'GET') return response({ available: ready, product, plan });
   if (!ready) return response({ error: 'BILLING_UNAVAILABLE' }, 503);
   if (request.method !== 'POST') return response({ error: 'METHOD_NOT_ALLOWED' }, 405);
@@ -97,10 +101,11 @@ export async function playRequest({ request, env, params }, fetcher = fetch, now
   try {
     const address = request.headers.get('CF-Connecting-IP') || 'no-ip';
     const billingBucket = await hash(google.private_key_id + ':google-play:' + entry.app + ':' + address + ':' + Math.floor(now / 3600000));
-    const rate = await db.prepare('INSERT INTO premium_limits(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 WHERE count<90 RETURNING count')
+    const table = camery ? 'camery_limits' : 'premium_limits';
+    const rate = await db.prepare(`INSERT INTO ${table}(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 WHERE count<90 RETURNING count`)
       .bind(billingBucket, now + 7200000).first();
     if (!rate) return response({ error: 'TRY_LATER' }, 429);
-    await db.prepare('DELETE FROM premium_limits WHERE expires<?').bind(now).run();
+    await db.prepare(`DELETE FROM ${table} WHERE expires<?`).bind(now).run();
     if (!request.body) return response({ error: 'TOKEN_REQUIRED' }, 400);
     let raw = '';
     for await (const chunk of request.body.pipeThrough(new TextDecoderStream())) {

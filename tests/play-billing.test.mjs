@@ -126,3 +126,10 @@ test('Foldery credentials enable only Foldery and an explicit app setting takes 
   assert.equal(await available('foldery', { ...shared, FOLDERY_PLAY_BILLING_ENABLED: undefined }), false);
   assert.equal(await available('foldery', { ...shared, FOLDERY_PLAY_SERVICE_ACCOUNT: undefined }), false);
 });
+
+test('Camery selects its own package and refuses an untrusted receipt signer', async () => {
+  assert.equal(catalog.camery.app, 'com.urysoft.camery');
+  assert.equal(catalog.camery.prefix, 'cp_');
+  const context = { params: { app: 'camery' }, env, request: new Request('https://example.invalid/api/play-billing/camery') };
+  assert.deepEqual(await (await playRequest(context)).json(), { available: false, product: 'premium', plan: 'annual' });
+});
