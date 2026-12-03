@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "app": "camery",
   "status": "published",
-  "versionCode": 10,
-  "versionName": "0.7.1",
-  "downloadUrl": "https://urysoft.pages.dev/descargas/camery/Camery-0.7.1.apk",
-  "sizeBytes": 10358609,
-  "sha256": "6e0582e2a01590fa8c373843e12ce727e7e17e85538e241a3ae73f6379eeb766",
+  "versionCode": 15,
+  "versionName": "0.7.6",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/camery/Camery-0.7.6.apk",
+  "sizeBytes": 10366695,
+  "sha256": "b096a89bf6390c06b4e03326d2d6c73082dce5ed86ef52daff9b5cbef8704bb6",
   "mandatory": false,
   "changelog": {
-    "es": "Activa o restaura Camery Premium con el comercio de UrySoft. Un único pago anual de 6 € por PayPal quita la marca desde la tercera cámara.",
-    "ca": "Activa o recupera Camery Premium amb el comerç d'UrySoft. Un pagament únic anual de 6 € per PayPal treu la marca a partir de la tercera càmera.",
-    "en": "Activate or restore Camery Premium with the UrySoft merchant account. One annual €6 PayPal payment removes the watermark from your third camera onwards."
+    "es": "Guarda salas de vigilancia con las cámaras que elijas y toca una imagen para ampliarla. Configura Google Drive por cámara desde el visor. Se ha corregido un fallo al iniciar el modo cámara. Las cámaras gratuitas con marca de agua tienen un desenfoque suave.",
+    "ca": "Desa sales de vigilància amb les càmeres que triïs i toca una imatge per ampliar-la. Configura Google Drive per a cada càmera des del visor. S’ha corregit un error en iniciar el mode càmera. Les càmeres gratuïtes amb marca d’aigua tenen un desenfocament suau.",
+    "en": "Save monitoring rooms with the cameras you choose and tap a feed to enlarge it. Set up Google Drive for each camera from the viewer. This version fixes a camera startup issue and adds a soft blur to watermarked feeds on the free plan."
   }
 }
