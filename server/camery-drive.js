@@ -1,3 +1,4 @@
+import { page, linkReview, provisionOwner, reviewToken, reserveReview, allowReviewUpload, marker } from './camery-review-drive.js';
 const root='https://urysoft.pages.dev/api/camery/drive/';
 const utf=new TextEncoder();
 const encode=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
@@ -38,6 +39,8 @@ export async function onRequest({request,env,params}){
  const now=Math.floor(Date.now()/1000),post=request.method==='POST';
  try{
  await db.prepare('CREATE TABLE IF NOT EXISTS camery_drive_links (device TEXT PRIMARY KEY, ticket TEXT UNIQUE, state TEXT UNIQUE, browser TEXT, expires INTEGER NOT NULL, folder TEXT, grant TEXT)').run();
+ const ctx={request,db,env,now,random,hash,root,sealed,token,google};
+ if(path==='review'||path==='review-owner')return await page(ctx,path);
  if(path==='start'&&post){
  const device=random(),ticket=random();
  await db.prepare('DELETE FROM camery_drive_links WHERE grant IS NULL AND expires < ?').bind(now).run();
@@ -45,6 +48,7 @@ export async function onRequest({request,env,params}){
  return json({key:device,url:root+'choose?t='+ticket});
  }
  if(path==='choose'&&!post){const ticket=u.searchParams.get('t');if(!id(ticket))return json({error:'expired'},400);
+ const review=await linkReview(ctx,ticket);if(review)return review;
  const state=random(),browser=random();
  const row=await db.prepare('UPDATE camery_drive_links SET ticket=NULL,state=?,browser=? WHERE ticket=? AND expires>? RETURNING device').bind(await hash(state),await hash(browser),await hash(ticket),now).first();
  if(!row)return json({error:'expired'},410);
@@ -56,6 +60,7 @@ export async function onRequest({request,env,params}){
  if(!row||!u.searchParams.get('code'))return json({error:'cancelled'},400);
  const t=await token({client_id:client,client_secret:secret,grant_type:'authorization_code',redirect_uri:root+'callback',code:u.searchParams.get('code')});
  if(!t.refresh_token)throw Error('consent');
+ const provisioned=await provisionOwner({...ctx,device:row.device,t});if(provisioned)return provisioned;
  const lookup=new URLSearchParams({q:"trashed = false and mimeType = 'application/vnd.google-apps.folder' and appProperties has { key='cameryRoot' and value='1' }",fields:'files(id)',pageSize:'1'});
  const matches=await google(t.access_token,'drive/v3/files?'+lookup);if(!matches.ok)throw Error('folder');
  let folder=(await matches.json()).files?.[0]?.id;
@@ -71,13 +76,16 @@ export async function onRequest({request,env,params}){
  if(p.action==='disconnect'){await db.prepare('DELETE FROM camery_drive_links WHERE device=?').bind(row.device).run();return json({ok:true});}
  if(!row.grant)return json({pending:true});
  if(p.action==='check')return json({folder:row.folder});
- const access=(await token({client_id:client,client_secret:secret,grant_type:'refresh_token',refresh_token:await sealed(env,row.grant,row.device,true)})).access_token;
- if(p.action==='reserve'){const r=await google(access,'drive/v3/files/generateIds?count=1&space=drive');if(!r.ok)throw Error();return json({id:(await r.json()).ids[0]});}
+ const review=row.grant===marker,day=Math.floor(now/86400);
+ const access=review?await reviewToken({...ctx,folder:row.folder}):(await token({client_id:client,client_secret:secret,grant_type:'refresh_token',refresh_token:await sealed(env,row.grant,row.device,true)})).access_token;
+ if(p.action==='reserve'){const r=await google(access,'drive/v3/files/generateIds?count=1&space=drive');if(!r.ok)throw Error();const file=(await r.json()).ids[0];if(review&&!await reserveReview(db,row.device,file,day))return json({error:'review_limit'},429);return json({id:file});}
  if(!id(p.id)||!/^\d{13}\.mp4$/.test(p.name)||!Number.isSafeInteger(p.size)||p.size<=0||!['start','verify'].includes(p.action))return json({error:'invalid'},400);
+ if(review&&p.action==='start'&&!await allowReviewUpload(db,row.device,p.id,p.size,day))return json({error:'review_limit'},403);
+ if(review&&p.action==='verify'&&!await db.prepare('SELECT file FROM camery_review_drive_files WHERE file=? AND device=?').bind(p.id,row.device).first())return json({error:'destination'},403);
  const r=await google(access,'drive/v3/files/'+p.id+'?fields=id,size,md5Checksum,parents,trashed');
  if(r.ok){const f=await r.json();if(f.trashed||!f.parents?.includes(row.folder))return json({error:'destination'},409);return json({id:f.id,size:f.size,md5:f.md5Checksum});}
  if(r.status!==404||p.action!=='start')return json({error:'unconfirmed'},409);
- const h=await google(access,'upload/drive/v3/files?uploadType=resumable&fields=id,size',{method:'POST',headers:{'Content-Type':'application/json','X-Upload-Content-Type':'video/mp4','X-Upload-Content-Length':String(p.size)},body:JSON.stringify({name:p.name,parents:[row.folder],id:p.id,mimeType:'video/mp4'})});
+ const h=await google(access,'upload/drive/v3/files?uploadType=resumable&fields=id,size',{method:'POST',headers:{'Content-Type':'application/json','X-Upload-Content-Type':'video/mp4','X-Upload-Content-Length':String(p.size)},body:JSON.stringify({name:p.name,parents:[row.folder],id:p.id,mimeType:'video/mp4',...(review?{appProperties:{cameryReviewClip:'1'}}:{})})});
  if(!h.ok||!h.headers.get('Location'))throw Error();return json({session:h.headers.get('Location')});
  }catch{return json({error:'drive_unavailable'},502);}
 }
