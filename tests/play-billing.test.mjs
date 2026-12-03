@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, createPublicKey, generateKeyPairSync, verify } from 'node:crypto';
 import test from 'node:test';
-import { catalog, evaluatePurchase, playRequest } from '../server/play-billing.js';
+import { billingConfiguration, catalog, evaluatePurchase, playRequest } from '../server/play-billing.js';
 
 const now = Date.parse('2026-11-23T14:00:00Z');
 const day = 86400000;
@@ -132,4 +132,16 @@ test('Camery selects its own package and refuses an untrusted receipt signer', a
   assert.equal(catalog.camery.prefix, 'cp_');
   const context = { params: { app: 'camery' }, env, request: new Request('https://example.invalid/api/play-billing/camery') };
   assert.deepEqual(await (await playRequest(context)).json(), { available: false, product: 'premium', plan: 'annual' });
+});
+
+test('Camery alone may reuse Storagey billing, and explicit Camery configuration overrides it', () => {
+  const delegated = { STORAGEY_PLAY_SERVICE_ACCOUNT: serviceAccount, STORAGEY_PLAY_BILLING_ENABLED: 'yes' };
+  const shared = { ...delegated, GOOGLE_PLAY_SERVICE_ACCOUNT: serviceAccount, GOOGLE_PLAY_BILLING_ENABLED: 'yes' };
+  assert.equal(billingConfiguration(catalog.camery, delegated).google.client_email, 'test@example.invalid');
+  assert.equal(billingConfiguration(catalog.camery, delegated).enabled, 'yes');
+  assert.equal(billingConfiguration(catalog.widgery, delegated).google, null);
+  const off = billingConfiguration(catalog.camery, { ...shared, CAMERY_PLAY_BILLING_ENABLED: 'no' });
+  assert.equal(off.enabled, 'no');
+  assert.equal(off.google, null);
+  assert.equal(billingConfiguration(catalog.camery, { ...shared, CAMERY_PLAY_SERVICE_ACCOUNT: serviceAccount }).enabled, undefined);
 });

@@ -77,17 +77,30 @@ function serviceAccount(raw) {
   return null;
 }
 
+export function billingConfiguration(entry, env) {
+  function configured(prefix) {
+    return env[prefix + '_PLAY_SERVICE_ACCOUNT'] !== undefined ||
+      env[prefix + '_PLAY_BILLING_ENABLED'] !== undefined;
+  }
+  let prefix = 'GOOGLE';
+  if (configured(entry.env)) {
+    prefix = entry.env;
+  } else if (entry === catalog.camery && configured('STORAGEY')) {
+    prefix = 'STORAGEY';
+  }
+  return {
+    google: serviceAccount(env[prefix + '_PLAY_SERVICE_ACCOUNT']),
+    enabled: env[prefix + '_PLAY_BILLING_ENABLED'],
+  };
+}
+
 export async function playRequest({ request, env, params }, fetcher = fetch, now = Date.now()) {
   const entry = Object.hasOwn(catalog, params.app) ? catalog[params.app] : null;
   if (!entry) return response({ error: 'UNKNOWN_APP' }, 404);
   const product = entry.product ?? defaultProduct;
   const camery = entry === catalog.camery;
   const signer = camery ? env.STORAGEY_LIVE_LICENSE_PRIVATE_KEY : env[entry.env + '_LIVE_LICENSE_PRIVATE_KEY'];
-  const appAccount = env[entry.env + '_PLAY_SERVICE_ACCOUNT'];
-  const appEnabled = env[entry.env + '_PLAY_BILLING_ENABLED'];
-  const appConfigured = appAccount !== undefined || appEnabled !== undefined;
-  const google = serviceAccount(appConfigured ? appAccount : env.GOOGLE_PLAY_SERVICE_ACCOUNT);
-  const enabled = appConfigured ? appEnabled : env.GOOGLE_PLAY_BILLING_ENABLED;
+  const { google, enabled } = billingConfiguration(entry, env);
   const db = env[entry.env + '_LIVE_DB'] ?? (camery ? env.STORAGEY_LIVE_DB : undefined);
   const ready = enabled === 'yes' && !!google && !!signer && !!db && (!camery || await checkedKey(signer));
   if (request.method === 'GET') return response({ available: ready, product, plan });

@@ -1,7 +1,7 @@
 import { reviewAccess } from '../../../server/review-access.js';
 import { checkedKey } from '../../../server/camery-live-profile.js';
 
-const invitationVerifier = 'e99897e05ee5696dfc6e674ea8798fe57f31102e21bb7a69c82cd6da163f6de8';
+const invitationVerifier = '3cb26886650ca3cd16a11a29fdf5d7c5fe5a1131c35db2d0e13aee61e2afc24c';
 
 export async function onRequest({ request, env }) {
   const signer = env.STORAGEY_LIVE_LICENSE_PRIVATE_KEY;
