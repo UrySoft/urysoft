@@ -49,7 +49,12 @@ p:last-child, .panel ul { margin-bottom: 0; }
 .panel { background: var(--panel); border: 1px solid var(--line); }
 .panel p, .panel li { color: var(--muted); }
 
-.strip{display:block;width:100%;height:auto;border-radius:12px}#comic{margin:2rem 0}summary{cursor:pointer;font-weight:700;padding:1rem 0;color:var(--text)}main{padding-bottom:3rem}.mosaic{display:block;width:min(100%,760px);margin:8px auto;border-radius:12px}details .strip{max-width:760px;margin:auto}
+main { padding-bottom: 3rem; }
+.camery-comic { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+.camery-comic img { display:block; width:100%; height:auto; border-radius:8px; }
+.camery-comic .second-panel { overflow:hidden; border-radius:8px; }
+.second-panel img { width:200%; max-width:none; transform:translateX(-50%); }
+@media (max-width:640px) { .camery-comic { grid-template-columns:1fr; gap:12px; } }
 .product-tagline { font-weight: 650; color: var(--text); }
 #comic { border-top: 1px solid var(--line); }
 #comic > p { max-width: 67ch; color: var(--muted); }
