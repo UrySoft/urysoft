@@ -24,7 +24,7 @@ export async function onRequest({request,env,params}){
  const client=env.CAMERY_DRIVE_CLIENT_ID,secret=env.CAMERY_DRIVE_CLIENT_SECRET;
  const ready=!!(db&&client&&secret&&env.CAMERY_DRIVE_ENCRYPTION_KEY?.length===43);
  if(u.origin!==new URL(root).origin)return json({error:'origin'},403);
- if(path==='status')return json({configured:ready});
+ if(path==='status')return json({configured:ready, checks:{database:!!db,client:!!client,secret:!!secret,encryptionKey:env.CAMERY_DRIVE_ENCRYPTION_KEY?.length===43}});
  if(!ready)return json({error:'service_setup'},503);
  const now=Math.floor(Date.now()/1000),post=request.method==='POST';
  try{
