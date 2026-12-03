@@ -11,6 +11,7 @@ const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 20
 const key = privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('CREATE TABLE premium_limits(bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)');
+sqlite.exec('CREATE TABLE camery_limits(bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)');
 const db = {
   prepare(sql) {
     const statement = sqlite.prepare(sql);

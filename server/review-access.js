@@ -72,10 +72,11 @@ export async function reviewAccess({ request, env, params }, now = Date.now(), d
     const device = await sha256(bearer);
     const address = request.headers.get('CF-Connecting-IP') || 'unknown';
     const bucket = await sha256([digest, 'review-rate', app.app, address, Math.floor(now / 3600000)].join('|'));
-    const usage = await db.prepare('INSERT INTO premium_limits(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 WHERE count<90 RETURNING count')
+    const table = app === catalog.camery ? 'camery_limits' : 'premium_limits';
+    const usage = await db.prepare(`INSERT INTO ${table}(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 WHERE count<90 RETURNING count`)
       .bind(bucket, now + 7200000).first();
     if (!usage) return reply({ error: 'TRY_LATER' }, 429);
-    await db.prepare('DELETE FROM premium_limits WHERE expires<?').bind(now).run();
+    await db.prepare(`DELETE FROM ${table} WHERE expires<?`).bind(now).run();
     const renewal = await reviewRenewal(db, app.app, device, digest, fields, now);
     if (!renewal) return reply({ error: Object.hasOwn(fields, 'invitation') ? 'INVALID_INVITATION' : 'INVALID_RENEWAL' }, 403);
 
