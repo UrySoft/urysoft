@@ -1,4 +1,5 @@
 export const apps = [
+ {id:'camery', name:'Camery', path:'/apps/camery/'},
  {id:'lumen', name:'Lumen', path:'/apps/lumen/'},
  {id:'foldery', name:'Foldery', path:'/apps/foldery/'},
  {id:'widgery', name:'Widgery', path:'/apps/widgery/'},
