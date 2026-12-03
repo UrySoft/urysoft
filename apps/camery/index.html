@@ -24,9 +24,9 @@
     } catch { document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
   </script>
   <link rel="stylesheet" href="/assets/apps/app-page.css">
-  <link rel="stylesheet" href="./page.css?v=3">
+  <link rel="stylesheet" href="./page.css?v=4">
   <link rel="stylesheet" href="/assets/brand/site-header.css">
-  <script src="./copy.js?v=076" defer></script>
+  <script src="./copy.js?v=076-gallery" defer></script>
   <script type="module" src="/assets/site-insights.js?v=20261124"></script>
 </head>
 <body data-app="camery" data-version="0.7.6">
@@ -58,5 +58,22 @@
       <p class="lead" data-copy="intro">Convierte tus móviles Android en cámaras y mira todos los ángulos desde un solo visor, en casa o por internet.</p>
       <a class="primary" href="/descargas/camery/Camery-0.7.6.apk" download data-copy="download">Descargar gratis para Android</a>
       <p class="installation-help"><a href="/ayuda/instalar-android/" data-copy="help">Guía de instalación</a></p>
+    </section>
+    <section id="gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title" data-copy="gallery">Capturas de Camery</h2>
+      <div class="camery-shots">
+        <a href="./captura-mosaico.webp">
+          <img src="./captura-mosaico.webp" width="945" height="2048" alt="" loading="lazy" decoding="async">
+          <span data-copy="gridShot">Mosaico de cámaras</span>
+        </a>
+        <a href="./captura-controles.webp">
+          <img src="./captura-controles.webp" width="467" height="2048" alt="" loading="lazy" decoding="async">
+          <span data-copy="controlShot">Vista en directo y controles</span>
+        </a>
+        <a href="./captura-ajustes.webp">
+          <img src="./captura-ajustes.webp" width="945" height="2048" alt="" loading="lazy" decoding="async">
+          <span data-copy="settingsShot">Ajustes del visor</span>
+        </a>
+      </div>
     </section>
 <section><h2 data-copy="how">Cómo funciona</h2><div class="content-columns"><article class="panel"><h3 data-copy="pair">Vincula tus móviles</h3><p data-copy="pairbody">Elige Cámara en cada móvil que vayas a colocar y Visor en el que llevarás contigo. Escanea el código de cada cámara o introdúcelo a mano.</p></article><article class="panel"><h3 data-copy="watch">Vigila desde varios ángulos</h3><p data-copy="watchbody">Elige cámaras de la lista o del mosaico y guarda varias salas con nombre. Toca una imagen para ampliarla. Desde el visor puedes cambiar de objetivo, girar la imagen y encender el flash.</p></article><article class="panel"><h3 data-copy="record">Alertas y grabaciones</h3><p data-copy="recordbody">Revisa los avisos de movimiento desde el visor y guarda las grabaciones en tu Google Drive si lo configuras.</p></article><article class="panel"><h3 data-copy="plan">Gratis y Premium</h3><p data-copy="planbody">Puedes vincular todas las cámaras que quieras. Las dos primeras se ven nítidas. Desde la tercera, el visor muestra una marca de agua diagonal y un desenfoque suave. Premium quita ambos por 6 € en un cobro anual con PayPal (0,50 € al mes).</p></article></div></section><section id="comic"><h2 data-copy="story">Operación Galleta</h2><p data-copy="premise">Cada noche desaparece una galleta. Oriol coloca un móvil en la estantería, otro en la encimera y un tercero en alto. Esta vez verá quién abre el tarro.</p><div class="camery-comic"><img src="./cover.webp" alt=""><div class="second-panel"><img src="./setup.webp" alt=""></div><img src="./mosaic.webp" alt=""><img src="./ending.webp" alt=""></div><p data-copy="ending">¡Era el gato! Las migas en sus bigotes lo delatan.</p></section></main></body></html>

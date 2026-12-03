@@ -60,3 +60,33 @@ main { padding-bottom: 3rem; }
 #comic > p { max-width: 67ch; color: var(--muted); }
 summary { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.camery-shots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+  max-width: 860px;
+}
+.camery-shots a { display: block; min-width: 0; color: var(--text); font-weight: 650; }
+.camery-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 945 / 2048;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+@media (max-width: 600px) {
+  .camery-shots {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(74%, 260px);
+    overflow-x: auto;
+    padding: 4px 4px 12px;
+    scroll-snap-type: x proximity;
+  }
+  .camery-shots a { scroll-snap-align: start; }
+}
