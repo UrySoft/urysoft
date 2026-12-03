@@ -2,6 +2,15 @@ const root='https://urysoft.pages.dev/api/camery/drive/';
 const utf=new TextEncoder();
 const encode=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+// Accept the standard and URL-safe encodings of the same 32-byte key.
+function encryptionKey(env){
+ const value=env.CAMERY_DRIVE_ENCRYPTION_KEY;
+ if(typeof value!=='string')return null;
+ const raw=value.trim();
+ if(/^[0-9a-f]{64}$/i.test(raw))return Uint8Array.from(raw.match(/../g),v=>parseInt(v,16));
+ if(!/^[a-zA-Z0-9_+/-]{43}=?$/.test(raw))return null;
+ try{const bytes=decode(raw);return bytes.length===32?bytes:null;}catch{return null;}
+}
 const random=()=>encode(crypto.getRandomValues(new Uint8Array(32)));
 const hash=async s=>encode(await crypto.subtle.digest('SHA-256',utf.encode(s)));
 const headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
@@ -15,16 +24,16 @@ async function google(access,path,options={}){
  const r=await fetch('https://www.googleapis.com/'+path,{...options,headers:{Authorization:'Bearer '+access,...options.headers}});return r;
 }
 async function sealed(env,data,owner,open=false){
- const key=await crypto.subtle.importKey('raw',decode(env.CAMERY_DRIVE_ENCRYPTION_KEY),'AES-GCM',false,['encrypt','decrypt']);
+ const key=await crypto.subtle.importKey('raw',encryptionKey(env),'AES-GCM',false,['encrypt','decrypt']);
  if(open){const [iv,ct]=data.split('.');return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(iv),additionalData:utf.encode(owner)},key,decode(ct)));}
  const iv=crypto.getRandomValues(new Uint8Array(12));return encode(iv)+'.'+encode(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:utf.encode(owner)},key,utf.encode(data)));
 }
 export async function onRequest({request,env,params}){
  const path=(params.path||[]).join('/'),u=new URL(request.url),db=env.CAMERY_LIVE_DB||env.STORAGEY_LIVE_DB;
  const client=env.CAMERY_DRIVE_CLIENT_ID,secret=env.CAMERY_DRIVE_CLIENT_SECRET;
- const ready=!!(db&&client&&secret&&env.CAMERY_DRIVE_ENCRYPTION_KEY?.length===43);
+ const ready=!!(db&&client&&secret&&!!encryptionKey(env));
  if(u.origin!==new URL(root).origin)return json({error:'origin'},403);
- if(path==='status')return json({configured:ready, checks:{database:!!db,client:!!client,secret:!!secret,encryptionKey:env.CAMERY_DRIVE_ENCRYPTION_KEY?.length===43}});
+ if(path==='status')return json({configured:ready, checks:{database:!!db,client:!!client,secret:!!secret,encryptionKey:!!encryptionKey(env),encryptionKeyPresent:!!env.CAMERY_DRIVE_ENCRYPTION_KEY}});
  if(!ready)return json({error:'service_setup'},503);
  const now=Math.floor(Date.now()/1000),post=request.method==='POST';
  try{
