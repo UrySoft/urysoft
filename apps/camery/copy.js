@@ -2,6 +2,19 @@ const copy={"es": {"apps": "Todas las aplicaciones", "tagline": "Tus móviles, u
 const language=document.querySelector('#language'),theme=document.querySelector('#theme');
 function render(lang){if(!copy[lang])lang='en';document.documentElement.lang=language.value=lang;document.querySelectorAll('[data-copy]').forEach(e=>{if(copy[lang][e.dataset.copy])e.textContent=copy[lang][e.dataset.copy]});}
 function apply(value){document.documentElement.dataset.theme=value;theme.textContent=value==='dark'?'☀':'☾';theme.setAttribute('aria-label',{es:'Cambiar tema',ca:'Canviar el tema',en:'Switch theme'}[language.value]);}
-render(localStorage.getItem('urysoft-lang')||navigator.language.slice(0,2));apply(localStorage.getItem('urysoft-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
-language.onchange=()=>{localStorage.setItem('urysoft-lang',language.value);render(language.value);apply(document.documentElement.dataset.theme)};
-theme.onclick=()=>{apply(document.documentElement.dataset.theme==='dark'?'light':'dark');localStorage.setItem('urysoft-theme',document.documentElement.dataset.theme)};
+const deviceTheme = matchMedia('(prefers-color-scheme: dark)');
+function read(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function save(key, value) { try { localStorage.setItem(key, value); } catch {} }
+let preference = read('urysoft-theme');
+function refreshTheme() {
+  apply(['dark','light'].includes(preference) ? preference : (deviceTheme.matches ? 'dark' : 'light'));
+}
+render(read('urysoft-lang') || navigator.language.slice(0,2));
+refreshTheme();
+deviceTheme.addEventListener('change', refreshTheme);
+language.onchange = () => { save('urysoft-lang', language.value); render(language.value); refreshTheme(); };
+theme.onclick = () => {
+  preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  save('urysoft-theme', preference);
+  refreshTheme();
+};
