@@ -56,7 +56,7 @@ function download(a){if(a.url){const e=el("a","primary",a.playUrl?T[lang].playDo
     image.width=screen==="controles"?467:945;image.height=2048;
     image.loading="lazy";image.decoding="async";preview.append(image);
   }
-  card.append(preview);
+  card.insertBefore(preview,actions);
 }if(a.slug==="roulette-analytics"){
   const preview=el("a","app-thumbs roulette-thumbs");
   preview.href=a.detailUrl+"#gallery";
