@@ -1,0 +1,33 @@
+/* Official Google Play badges. The localized link text stays in the accessibility tree. */
+a.play-store-badge.primary {
+  display:inline-flex;
+  box-sizing:border-box;
+  width:168px;
+  max-width:100%;
+  height:auto;
+  aspect-ratio:646 / 250;
+  flex:0 1 168px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  font-size:0;
+  background:transparent url("/assets/brand/google-play-en.png") center / contain no-repeat;
+  vertical-align:middle;
+}
+html[lang="es"] a.play-store-badge.primary {background-image:url("/assets/brand/google-play-es.png")}
+html[lang="ca"] a.play-store-badge.primary {background-image:url("/assets/brand/google-play-ca.png")}
+a.play-store-badge.primary:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active) {
+  html[lang] a.play-store-badge.primary {
+    width:auto;
+    min-height:44px;
+    aspect-ratio:auto;
+    flex:0 1 auto;
+    padding:8px;
+    font-size:1rem;
+    color:LinkText;
+    border:1px solid LinkText;
+    background:none;
+  }
+}
