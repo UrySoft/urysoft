@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="/assets/apps/app-page.css">
 <link rel="stylesheet" href="/assets/brand/site-header.css?v=20261116e">
 <script type="module" src="/assets/site-insights.js?v=20261124"></script>
-<link rel="stylesheet" href="/assets/brand/google-play-badge.css"></head>
+<link rel="stylesheet" href="/assets/brand/google-play-badge.css"><link rel="stylesheet" href="/assets/apps/storagey/promo.css"><script src="/assets/apps/storagey/promo.js?v=1" defer></script></head>
 <body data-app="storagey" data-version="4.1.5">
 <header class="site-header">
   <div class="wrap bar">
@@ -51,16 +51,28 @@
 </header>
 <main class="wrap">
   <a class="mobile-back" href="/#apps" data-t="back">Todas las aplicaciones</a>
-  <section class="app-hero">
+  <section class="app-hero storagey-video-hero">
     <div class="product-identity">
       <img class="product-icon" src="./icon.svg" alt="" width="112" height="112">
       <div><h1 class="product-name">Storagey</h1><p class="product-version">4.1.5 · Android</p></div>
     </div>
-    <p class="product-tagline" data-t="tagline">Descubre qué ocupa espacio en tu móvil</p>
+    <div class="storagey-hero-copy"><p class="product-tagline" data-t="tagline">Descubre qué ocupa espacio en tu móvil</p>
     <p class="lead" data-t="intro">Mira cuánto almacenamiento te queda y explora carpetas y tipos de archivo con mapas visuales. Coloca un widget en la pantalla de inicio para tenerlo siempre a mano.</p>
     <a class="primary play-store-badge" href="https://play.google.com/store/apps/details?id=com.urysoft.storagey" data-t="playDownload">Descargar en Google Play</a>
     <a class="primary" href="https://github.com/UrySoft/urysoft/releases/download/storagey-4.1.5/Storagey-4.1.5.apk" data-t="download">Descargar gratis para Android</a>
-    <p class="small installation-help"><a href="/ayuda/instalar-android/" data-t="install">Guía de instalación</a></p>
+    <p class="small installation-help"><a href="/ayuda/instalar-android/" data-t="install">Guía de instalación</a></p></div>
+<figure class="storagey-promo" aria-labelledby="storagey-promo-title">
+ <figcaption class="storagey-promo-heading"><span id="storagey-promo-title">Storagey en acción</span><span class="storagey-promo-length">0:58</span></figcaption>
+ <div class="storagey-promo-screen">
+  <video id="storagey-promo-video" playsinline preload="none" width="1280" height="720" aria-labelledby="storagey-promo-title" poster="/assets/apps/storagey/video/poster-es-v1.webp">
+   <a id="storagey-promo-fallback" href="/assets/apps/storagey/video/storagey-es-v1.mp4">Abrir el vídeo de Storagey</a>
+  </video>
+  <button id="storagey-promo-play" class="storagey-promo-play" type="button" aria-label="Reproducir el vídeo de Storagey" hidden><span aria-hidden="true">▶</span></button>
+ </div>
+ <a id="storagey-promo-direct" class="small" href="/assets/apps/storagey/video/storagey-es-v1.mp4" hidden>Abrir el vídeo de Storagey</a>
+ <noscript><a href="/assets/apps/storagey/video/storagey-es-v1.mp4">Abrir el vídeo de Storagey</a></noscript>
+</figure>
+
   </section>
   <div class="content-columns">
     <section class="panel">
@@ -266,3 +278,4 @@ applyTheme(prefs.read("urysoft-theme") || (matchMedia("(prefers-color-scheme:lig
 </script>
 </body>
 </html>
+
