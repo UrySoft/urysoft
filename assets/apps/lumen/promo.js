@@ -1,0 +1,58 @@
+(() => {
+  'use strict';
+  const player = document.getElementById('lumen-promo-video');
+  const label = document.getElementById('lumen-promo-title');
+  const fallback = document.getElementById('lumen-promo-fallback');
+  const open = document.getElementById('lumen-promo-direct');
+  const start = document.getElementById('lumen-promo-play');
+  if (!player || !label || !fallback || !open || !start) return;
+
+  const copies = {
+    ca: ['Lumen en acció', 'Obre el vídeo de Lumen', 'Reprodueix el vídeo de Lumen'],
+    es: ['Lumen en acción', 'Abrir el vídeo de Lumen', 'Reproducir el vídeo de Lumen'],
+    en: ['See Lumen in action', 'Open the Lumen video', 'Play the Lumen video']
+  };
+  const path = '/assets/apps/lumen/video/';
+  let selected, video;
+  function sync() {
+    const current = document.documentElement.lang.toLowerCase().split('-')[0];
+    const lang = Object.hasOwn(copies, current) ? current : 'en';
+    if (lang === selected) return;
+    selected = lang;
+    video = path + 'lumen-' + lang + '-v1.mp4';
+    const [title, direct, play] = copies[lang];
+    label.textContent = title;
+    fallback.textContent = open.textContent = direct;
+    start.setAttribute('aria-label', play);
+    player.lang = lang;
+    fallback.href = open.href = video;
+    player.poster = path + 'poster-' + lang + '-v1.webp';
+    if (player.hasAttribute('src')) {
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+    }
+    player.controls = false;
+    start.hidden = false;
+    open.hidden = true;
+  }
+  start.addEventListener('click', () => {
+    const requested = video;
+    player.controls = true;
+    start.hidden = true;
+    player.src = requested;
+    player.play().catch(() => {
+      if (requested === video && player.getAttribute('src') === requested) open.hidden = false;
+    });
+  });
+  player.addEventListener('error', () => {
+    if (player.hasAttribute('src')) open.hidden = false;
+  });
+  sync();
+  new MutationObserver(sync).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang']
+  });
+})();
+
+
