@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "app": "roulette-analytics",
   "status": "published",
-  "versionName": "1.1.37",
-  "versionCode": 44,
-  "downloadUrl": "https://www.urysoft.com/descargas/roulette-analytics/Roulette-Analytics-1.1.37.apk",
-  "sha256": "cf8967c5abb93825eba7d7348858ce553cd361587e9370b9b68165d421d52ae7",
+  "versionName": "1.1.38",
+  "versionCode": 45,
+  "downloadUrl": "https://www.urysoft.com/descargas/roulette-analytics/Roulette-Analytics-1.1.38.apk",
+  "sha256": "7f96b6c2bee627a2675055c3cf3f91b8c8c4979bdae0b801ccfbfeb176c6d2c8",
   "mandatory": false,
   "changelog": {
-    "es": "Estadísticas visibles bajo los resultados en vertical y accesibles desde su botón en horizontal.",
-    "ca": "Estadístiques visibles sota els resultats en vertical i accessibles des del botó en horitzontal.",
-    "en": "Statistics appear below the results in portrait mode and open from their button in landscape mode."
+    "es": "Recarga de créditos con PayPal desde la aplicación.",
+    "ca": "Recàrrega de crèdits amb PayPal des de l’aplicació.",
+    "en": "Top up credits with PayPal from the app."
   }
 }
