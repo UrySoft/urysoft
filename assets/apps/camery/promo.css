@@ -1,0 +1,69 @@
+/* Camery promo: use the page language, with no second language control. */
+.app-hero.camery-video-hero {
+  display:grid;
+  grid-template-areas:"identity" "promo" "copy";
+  grid-template-columns:minmax(0,1fr);
+  gap:20px;
+}
+.camery-video-hero .product-identity {grid-area:identity;min-width:0;margin:0}
+.camery-video-hero .product-identity > div {min-width:0}
+.camery-video-hero .product-name {font-size:clamp(1.8rem,4vw,2.85rem);overflow-wrap:anywhere}
+.camery-hero-copy {grid-area:copy;min-width:0}
+.camery-hero-copy .product-tagline {margin-top:0}
+.camery-promo {
+  grid-area:promo;
+  min-width:0;
+  align-self:center;
+  margin:0;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  color:var(--text);
+  background:var(--panel);
+}
+.camery-promo-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  margin:0 2px 9px;
+  line-height:1.35;
+  font-weight:750;
+}
+.camery-promo-length {color:var(--muted);font-size:.875rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.camery-promo-screen {border-radius:11px;overflow:hidden;background:#10162c}
+.camery-promo-screen video {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.camery-promo-screen video:focus-visible {outline:3px solid var(--accent);outline-offset:-3px}
+@media(min-width:850px) {
+  .app-hero.camery-video-hero {
+    grid-template-areas:"identity promo" "copy promo";
+    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+    gap:14px 28px;
+    align-items:start;
+  }
+}
+.camery-promo-screen {position:relative}
+.camery-promo-play {
+  position:absolute;
+  inset:50% auto auto 50%;
+  transform:translate(-50%,-50%);
+  display:grid;
+  place-items:center;
+  width:clamp(52px,13vw,68px);
+  aspect-ratio:1;
+  border:1px solid rgba(255,255,255,.82);
+  border-radius:50%;
+  color:#fff;
+  background:rgba(12,18,40,.90);
+  box-shadow:0 6px 26px rgba(0,0,0,.36);
+  font-size:1.55rem;
+  cursor:pointer;
+}
+.camery-promo-play[hidden] {display:none}
+.camery-promo-play span {display:block;width:0;height:0;margin-inline-start:4px;font-size:0;border-block:9px solid transparent;border-inline-start:14px solid currentColor}
+.camery-promo-play:hover {background:#1d5158}
+.camery-promo-play:focus-visible {outline:3px solid #fff;outline-offset:3px}
+
+
+

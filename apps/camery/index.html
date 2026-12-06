@@ -25,8 +25,10 @@
   </script>
   <link rel="stylesheet" href="/assets/apps/app-page.css">
   <link rel="stylesheet" href="./page.css?v=4">
+  <link rel="stylesheet" href="/assets/apps/camery/promo.css?v=1">
   <link rel="stylesheet" href="/assets/brand/site-header.css">
   <script src="./copy.js?v=076-gallery" defer></script>
+  <script src="/assets/apps/camery/promo.js?v=1" defer></script>
   <script type="module" src="/assets/site-insights.js?v=20261124"></script>
 </head>
 <body data-app="camery" data-version="0.7.6">
@@ -46,7 +48,7 @@
   </header>
   <main class="wrap">
     <a class="mobile-back" href="/#apps" data-copy="apps">Todas las aplicaciones</a>
-    <section class="app-hero" aria-labelledby="product-title">
+    <section class="app-hero camery-video-hero" aria-labelledby="product-title">
       <div class="product-identity">
         <img class="product-icon" src="./icon.png" width="112" height="112" alt="">
         <div>
@@ -54,10 +56,23 @@
           <p class="product-version">0.7.6 · Android 8+</p>
         </div>
       </div>
+      <div class="camery-hero-copy">
       <p class="product-tagline" data-copy="tagline">Tus móviles, una red de cámaras</p>
       <p class="lead" data-copy="intro">Convierte tus móviles Android en cámaras y mira todos los ángulos desde un solo visor, en casa o por internet.</p>
       <a class="primary" href="/descargas/camery/Camery-0.7.6.apk" download data-copy="download">Descargar gratis para Android</a>
       <p class="installation-help"><a href="/ayuda/instalar-android/" data-copy="help">Guía de instalación</a></p>
+      </div>
+      <figure class="camery-promo" aria-labelledby="camery-promo-title">
+       <figcaption class="camery-promo-heading"><span id="camery-promo-title">Camery en acción</span><span class="camery-promo-length">1:07</span></figcaption>
+       <div class="camery-promo-screen">
+        <video id="camery-promo-video" playsinline preload="none" width="1280" height="720" aria-labelledby="camery-promo-title" poster="/assets/apps/camery/video/poster-es-v1.webp">
+         <a id="camery-promo-fallback" href="/assets/apps/camery/video/camery-es-v1.mp4">Abrir el vídeo de Camery</a>
+        </video>
+        <button id="camery-promo-play" class="camery-promo-play" type="button" aria-label="Reproducir el vídeo de Camery" hidden><span aria-hidden="true">▶</span></button>
+       </div>
+       <a id="camery-promo-direct" class="small" href="/assets/apps/camery/video/camery-es-v1.mp4" hidden>Abrir el vídeo de Camery</a>
+       <noscript><a href="/assets/apps/camery/video/camery-es-v1.mp4">Abrir el vídeo de Camery</a></noscript>
+      </figure>
     </section>
     <section id="gallery" aria-labelledby="gallery-title">
       <h2 id="gallery-title" data-copy="gallery">Capturas de Camery</h2>
