@@ -1,0 +1,17 @@
+name: Expire Camery recordings
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: camery-recording-retention
+  cancel-in-progress: false
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run bounded expiry batches
+        run: |
+          curl --fail --silent --show-error --retry 2 --max-time 40 --request POST https://urysoft.pages.dev/api/camery/drive/retention
