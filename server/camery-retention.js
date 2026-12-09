@@ -57,6 +57,11 @@ export async function sweepRecordings(db, now, accessFor, google) {
       const path = 'drive/v3/files/' + encodeURIComponent(entry.file);
       const get = await google(access, path + '?fields=id,trashed,mimeType,parents,appProperties');
       if (!get.ok && get.status !== 404) throw new Error('metadata');
+      // A resumable upload may still complete after a first 404. Keep its file ID through the session lifetime.
+      if (get.status === 404 && now < entry.expires + 7 * 86400000) {
+        await db.prepare('UPDATE camery_recording_expiry SET nextTry=? WHERE file=?').bind(now+3600000,entry.file).run();
+        continue;
+      }
       if (get.ok) {
         const meta = await get.json();
         if (!meta.trashed && sameRecording(meta,entry)) {

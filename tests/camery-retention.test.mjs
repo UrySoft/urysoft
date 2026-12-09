@@ -23,9 +23,9 @@ test('trash only the registered recording in the same camera and folder; retry t
  const db=database();const ids=['good','moved','another','legacy','missing','later','revoked','retry'];
  for (const file of ids) await registerRecording(db,file,file==='revoked'?'old':'camera','folder',
    file==='later'?{...policy,expires:policy.expires+3600000}:policy);
- const trashed=[];let failure=true;
+ const trashed=[];let failure=true, lateArrival=false;
  const google=async(token,url,opts={})=>{
-   const id=url.split('/').pop().split('?')[0];if(id==='missing')return new Response(null,{status:404});
+   const id=url.split('/').pop().split('?')[0];if(id==='missing' && !lateArrival)return new Response(null,{status:404});
    if(id==='retry' && failure)return new Response(null,{status:503});
    if(opts.method==='PATCH'){trashed.push(id);return Response.json({trashed:true});}
    return Response.json({id,parents:[id==='moved'?'elsewhere':'folder'],mimeType:'video/mp4',appProperties:
@@ -35,8 +35,10 @@ test('trash only the registered recording in the same camera and folder; retry t
  await sweepRecordings(db,policy.expires-60000,access,google);assert.deepEqual(trashed,[]);
  await Promise.all([sweepRecordings(db,policy.expires,access,google),sweepRecordings(db,policy.expires,access,google)]);
  assert.deepEqual(trashed,['good']);
- assert.equal(db.sql.prepare('select count(*) as n from camery_recording_expiry').get().n,2);
+ assert.equal(db.sql.prepare('select count(*) as n from camery_recording_expiry').get().n,3);
  failure=false;await sweepRecordings(db,policy.expires+300001,access,google);assert.deepEqual(trashed,['good','retry']);
+ lateArrival=true;await sweepRecordings(db,policy.expires+3600001,access,google);
+ assert.deepEqual(trashed,['good','retry','missing','later']);
 });
 test('camera route uploads with the stored display name and its exact retention ownership',async()=>{
  const {onRequest}=await import('../server/camery-drive.js');
