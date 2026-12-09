@@ -1,5 +1,8 @@
 name: Expire Camery recordings
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/camery-retention.yml']
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
@@ -12,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Run bounded expiry batches
+      - name: Run the recording expiry check
         run: |
-          curl --fail --silent --show-error --retry 2 --max-time 40 --request POST https://urysoft.pages.dev/api/camery/drive/retention
+          set -o pipefail
+          curl --fail --silent --show-error --retry 2 --max-time 40 --request POST https://urysoft.pages.dev/api/camery/drive/retention | jq -e '.ok == true'
