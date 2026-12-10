@@ -20,6 +20,8 @@ const translation = {
     tagline: 'Un experimento de UrySoft con la ruleta',
     intro: 'Registra tiradas, explora sus frecuencias y rachas, y prueba jugadas con fichas virtuales en un tapete interactivo.',
     download: 'Descargar gratis para Android',
+    profilePrivacy: "Privacidad y cuenta",
+    profileDelete: "Solicitar la baja de la cuenta",
     paypalNote: "La descarga es gratuita. Si necesitas más créditos, abre Créditos en la aplicación y recarga con PayPal.",
     help: 'Guía de instalación en Android',
     invitation: 'Tu invitación', invitationHelp: 'Introduce este código al crear tu cuenta desde la aplicación.',
@@ -54,6 +56,8 @@ const translation = {
     tagline: 'Un experiment d’UrySoft amb la ruleta',
     intro: 'Registra tirades, explora’n les freqüències i les ratxes, i prova jugades amb fitxes virtuals en un tapet interactiu.',
     download: 'Descarrega gratis per a Android',
+    profilePrivacy: "Privadesa i compte",
+    profileDelete: "Sol·licita la baixa del compte",
     paypalNote: "La descàrrega és gratuïta. Si et calen més crèdits, obre Crèdits a l’aplicació i recarrega amb PayPal.",
     help: 'Guia d’instal·lació a Android',
     invitation: 'La teva invitació', invitationHelp: 'Introdueix aquest codi quan creïs el compte des de l’aplicació.',
@@ -88,6 +92,8 @@ const translation = {
     tagline: 'A UrySoft roulette experiment',
     intro: 'Record spins, explore frequencies and streaks, and try out plays with virtual chips on an interactive roulette table.',
     download: 'Download free for Android',
+    profilePrivacy: "Privacy and account",
+    profileDelete: "Request account deletion",
     paypalNote: "The download is free. If you need more credits, open Credits in the app and top up with PayPal.",
     help: 'Android installation guide',
     invitation: 'Your invitation', invitationHelp: 'Enter this code when you create an account in the app.',
@@ -155,3 +161,14 @@ if (code && /^RA-[0-9A-F]{12}$/.test(code)) {
     }
   };
 }
+
+function rouletteProfileLinks() {
+  const language = ['ca','es','en'].includes(document.documentElement.lang) ? document.documentElement.lang : 'es';
+  const base = '/legal/roulette-analytics/privacidad/' + language + '/';
+  const privacy = document.getElementById('roulette-privacy-link');
+  const deletion = document.getElementById('roulette-delete-link');
+  if (privacy) privacy.href = base;
+  if (deletion) deletion.href = base + '#delete-account';
+}
+rouletteProfileLinks();
+new MutationObserver(rouletteProfileLinks).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
