@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "app": "roulette-analytics",
+  "status": "published",
+  "versionName": "1.1.39",
+  "versionCode": 46,
+  "downloadUrl": "https://www.urysoft.com/descargas/roulette-analytics/Roulette-Analytics-1.1.39.apk",
+  "sha256": "64291c2caad1d9a3d14d905c313972d7c97997379d83d8014180ea5d49c36fa4",
+  "mandatory": false,
+  "changelog": {
+    "es": "Recarga de créditos con PayPal desde la aplicación.",
+    "ca": "Recàrrega de crèdits amb PayPal des de l’aplicació.",
+    "en": "Top up credits with PayPal from the app."
+  }
+}
