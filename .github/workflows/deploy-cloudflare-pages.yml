@@ -5,6 +5,12 @@ on:
   push:
     branches: [main]
     paths:
+      - 'index.html'
+      - 'apps/camery/index.html'
+      - 'apps/camery/copy.js'
+      - 'teclairc/index.html'
+      - 'teclairc/copy.js'
+      - '.github/workflows/deploy-cloudflare-pages.yml'
       - 'updates/camery.json'
       - 'descargas/camery/**'
       - 'camery/premium-real/**'
