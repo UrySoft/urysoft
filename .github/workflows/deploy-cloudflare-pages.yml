@@ -11,6 +11,7 @@ on:
       - 'legal/camery/**'
       - 'functions/api/camery/**'
       - 'server/camery-*.js'
+      - 'apps/torrenty/**'
       - 'apps/roulette-analytics/**'
       - 'descargas/roulette-analytics/**'
 
