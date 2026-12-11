@@ -11,8 +11,6 @@ on:
       - 'legal/camery/**'
       - 'functions/api/camery/**'
       - 'server/camery-*.js'
-      - 'functions/api/review-access/minairo.js'
-      - 'functions/api/minairo/moderation-report.js'
       - 'apps/roulette-analytics/**'
       - 'descargas/roulette-analytics/**'
 
