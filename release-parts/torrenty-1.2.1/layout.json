@@ -1,0 +1,29 @@
+{
+  "apk": "a57db673e7a7a6fcf88796d2dd35fb7d665428b83c48aaa9e6b0e15237ee5f14",
+  "native": [
+    {
+      "offset": 303552,
+      "filename": "lib/arm64-v8a/libtorrent4j.so",
+      "url": "https://repo.maven.apache.org/maven2/org/libtorrent4j/libtorrent4j-android-arm64/2.1.0-39/libtorrent4j-android-arm64-2.1.0-39.jar",
+      "digest": "59aa4c32c0dc62c95e24c2e3fdf805624625a1f8214e2442fae492e381ecbbdc"
+    },
+    {
+      "offset": 303613,
+      "filename": "lib/armeabi-v7a/libtorrent4j.so",
+      "url": "https://repo.maven.apache.org/maven2/org/libtorrent4j/libtorrent4j-android-arm/2.1.0-39/libtorrent4j-android-arm-2.1.0-39.jar",
+      "digest": "914157778f514661aabe4d3e72451c1d3004401ce6659407ab7ce94a3f273fbc"
+    },
+    {
+      "offset": 303666,
+      "filename": "lib/x86/libtorrent4j.so",
+      "url": "https://repo.maven.apache.org/maven2/org/libtorrent4j/libtorrent4j-android-x86/2.1.0-39/libtorrent4j-android-x86-2.1.0-39.jar",
+      "digest": "f25b3b60f3ad59c20e45adad0d161d3fc36d34dc32df33518b6330b79ac570bb"
+    },
+    {
+      "offset": 303722,
+      "filename": "lib/x86_64/libtorrent4j.so",
+      "url": "https://repo.maven.apache.org/maven2/org/libtorrent4j/libtorrent4j-android-x86_64/2.1.0-39/libtorrent4j-android-x86_64-2.1.0-39.jar",
+      "digest": "07ed97a0cbffbd8573a838e42549aa139b04d00ae2769eeef1a6a5402aba0cf3"
+    }
+  ]
+}

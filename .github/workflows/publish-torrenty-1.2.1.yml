@@ -1,0 +1,21 @@
+name: Publish signed Torrenty 1.2.1 installer
+on:
+  push:
+    branches: [main]
+    paths: ['release-parts/torrenty-1.2.1/**', '.github/workflows/publish-torrenty-1.2.1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 release-parts/torrenty-1.2.1/assemble.py
+      - name: Publish verified Android installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create torrenty-1.2.1 Torrenty-1.2.1.apk --target "$GITHUB_SHA" --latest=false --title 'Torrenty 1.2.1' --notes 'Instalador gratuito de Torrenty para Android 10 o posterior.'
