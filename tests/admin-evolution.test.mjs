@@ -45,3 +45,25 @@ sql.prepare("INSERT INTO analytics_counts(day,path,event,target,country,referrer
 assert.deepEqual((await summary(today,today,'&path=/calaix/')).destinations.map(row=>({...row})),[{label:target,value:3}]);
 assert.ok(ops.services.some(service=>service.name==='Storagey Premium'));
 assert.ok(ops.services.some(service=>service.name==='TeclaIRC Premium'));
+
+import {pages as catalogPages,legacyApps} from '../assets/catalog-admin.js';
+import {SEO_REPORT} from '../server/seo-report.js';
+const sitemap=readFileSync('sitemap.xml','utf8');
+assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]),catalogPages.map(p=>SEO_REPORT.origin+p.path));
+assert.equal(new Set(catalogPages.map(p=>p.path)).size,catalogPages.length);
+for(const {path} of catalogPages){
+ assert.ok(normalizeEvent({id:crypto.randomUUID(),event:'page',path},browserRequest));
+ const html=readFileSync('.'+path+(path.endsWith('/')?'index.html':'.html'),'utf8');
+ assert.equal(html.split('site-insights.js').length,2,path);
+ assert.ok(html.includes('rel="canonical" href="'+SEO_REPORT.origin+path+'"'),path);
+ assert.ok(!/name="robots" content="noindex/i.test(html));
+}
+for(const {path,id} of legacyApps)assert.equal(normalizeEvent({id:crypto.randomUUID(),event:'download',path,target:id},browserRequest).target,id);
+for(const [event,dest,count,lang] of [['visit','',5,'ca'],['page','',12,'ca'],['download','legacy-fluxy',2,'ca'],['click','play.google.com',3,'ca'],['page','',10,'es']]){
+ sql.prepare("INSERT INTO analytics_counts(day,path,event,target,country,referrer,device,browser,language,source,hits) VALUES(?,'/legacy/fluxy/',?,?,'ES','google.es','Móvil','Chrome',?,'',?)").run(today,event,dest,lang,count);
+}
+const filtered=await summary(today,today,'&path=/legacy/fluxy/&device=Móvil&language=ca');
+assert.deepEqual({...filtered.performance[0]},{path:'/legacy/fluxy/',views:12,entries:5,google:5,engaged:0,downloads:2,play:3});
+assert.equal((await summary(today,today,'&path=/legacy/fluxy/&device=Tableta')).performance.length,0);
+await assert.rejects(summary(today,today,'&language=invalid'),e=>e.status===400);
+console.log('Passed: catalog coverage, sitemap, Legacy downloads, device and language segmentation, Google referrals and Play clicks.');

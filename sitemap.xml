@@ -1,4 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://urysoft.pages.dev/</loc></url><url><loc>https://urysoft.pages.dev/apps/lumen/</loc></url><url><loc>https://urysoft.pages.dev/apps/foldery/</loc></url><url><loc>https://urysoft.pages.dev/apps/widgery/</loc></url><url><loc>https://urysoft.pages.dev/apps/nexomesh/</loc></url><url><loc>https://urysoft.pages.dev/apps/minairo/</loc></url><url><loc>https://urysoft.pages.dev/ayuda/instalar-android/</loc></url><url><loc>https://urysoft.pages.dev/calaix/</loc></url><url><loc>https://urysoft.pages.dev/tienda/</loc></url><url><loc>https://urysoft.pages.dev/apps/storagey/</loc></url><url><loc>https://urysoft.pages.dev/teclairc/</loc></url><url><loc>https://www.urysoft.com/apps/roulette-analytics/</loc></url><url><loc>https://www.urysoft.com/apps/camery/</loc></url>
-<url><loc>https://www.urysoft.com/apps/torrenty/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://urysoft.pages.dev/</loc></url>
+  <url><loc>https://urysoft.pages.dev/apps/torrenty/</loc></url>
+  <url><loc>https://urysoft.pages.dev/apps/camery/</loc></url>
+  <url><loc>https://urysoft.pages.dev/apps/lumen/</loc></url>
+  <url><loc>https://urysoft.pages.dev/apps/foldery/</loc></url>
+  <url><loc>https://urysoft.pages.dev/apps/widgery/</loc></url>
+  <url><loc>https://urysoft.pages.dev/apps/nexomesh/</loc></url>
+  <url><loc>https://urysoft.pages.dev/apps/minairo/</loc></url>
+  <url><loc>https://urysoft.pages.dev/apps/storagey/</loc></url>
+  <url><loc>https://urysoft.pages.dev/teclairc/</loc></url>
+  <url><loc>https://urysoft.pages.dev/apps/roulette-analytics/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/pixoff/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/shopping-list/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/todo-list/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/fluxy/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/pixbars/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/erebus/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/samurai/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/oldery/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/rumbly/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/sleepy/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/night/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/clipper/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/notify/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/androwser/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/ambilight/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legacy/ocr/</loc></url>
+  <url><loc>https://urysoft.pages.dev/assets/brand/brand-guide</loc></url>
+  <url><loc>https://urysoft.pages.dev/simbolos/</loc></url>
+  <url><loc>https://urysoft.pages.dev/legal/estadisticas/</loc></url>
+  <url><loc>https://urysoft.pages.dev/calaix/</loc></url>
+  <url><loc>https://urysoft.pages.dev/tienda/</loc></url>
+  <url><loc>https://urysoft.pages.dev/ayuda/instalar-android/</loc></url>
 </urlset>

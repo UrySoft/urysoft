@@ -1,8 +1,8 @@
-import {apps,pages} from '../assets/catalog-admin.js';
+import {apps,pages,legacyApps} from '../assets/catalog-admin.js';
 import {playgroundUrls} from '../assets/playground/analytics-destinations.js';
 
 const pagePaths=new Set(pages.map(page=>page.path));
-const appIds=new Set(apps.map(app=>app.id));
+const appIds=new Set([...apps,...legacyApps].map(app=>app.id));
 export const validPath=p=>typeof p==='string'&&p.length<180&&(pagePaths.has(p)||/^\/(?:calaix\/[a-z0-9-]+\/$|legal\/(?:[a-z0-9.-]+\/){1,4}$)/.test(p));
 const catalogDestinations=new Set(playgroundUrls.map(url=>{
  const destination=new URL(url);
@@ -44,20 +44,30 @@ export async function analyticsSummary(db,url){
  if(start>end||end>today||Date.parse(end)-Date.parse(start)>399*dayMs)throw {status:400};
  const path=url.searchParams.get('path'),country=url.searchParams.get('country');
  if(path&&!validPath(path)||country&&!/^[A-Z]{2}$/.test(country))throw {status:400};
- const filters=(from,to)=>{let where='day>=? AND day<=?',args=[from,to];if(path){where+=' AND path=?';args.push(path)}if(country){where+=' AND country=?';args.push(country)}return {where,args}};
+ const device=url.searchParams.get('device')||'',language=url.searchParams.get('language')||'';
+ if(device&&!['Escritorio','Móvil','Tableta'].includes(device)||language&&!['es','en','ca','otro'].includes(language))throw {status:400};
+ const filters=(from,to)=>{let where='day>=? AND day<=?',args=[from,to];if(path){where+=' AND path=?';args.push(path)}if(country){where+=' AND country=?';args.push(country)}if(device){where+=' AND device=?';args.push(device)}if(language){where+=' AND language=?';args.push(language)}return {where,args}};
  const {where,args}=filters(start,end);
  const all=async(sql,...rest)=>(await db.prepare(sql).bind(...args,...rest).all()).results;
  const group=async(field,event='page')=>all('SELECT '+field+' AS label,SUM(hits) AS value FROM analytics_counts WHERE '+where+' AND event=? GROUP BY '+field+' ORDER BY value DESC LIMIT 50',event);
  const days=(Date.parse(end)-Date.parse(start))/dayMs+1;
  const previousTo=new Date(Date.parse(start)-dayMs).toISOString().slice(0,10),previousFrom=new Date(Date.parse(start)-days*dayMs).toISOString().slice(0,10),prev=filters(previousFrom,previousTo);
- const [totals,daily,pages,countries,referrers,devices,browsers,languages,sources,downloads,clicks,destinations,meta,previousTotals]=await Promise.all([
+ const [totals,daily,pages,countries,referrers,devices,browsers,languages,sources,downloads,clicks,destinations,meta,previousTotals,performance]=await Promise.all([
   all('SELECT event,SUM(hits) AS value FROM analytics_counts WHERE '+where+' GROUP BY event'),
   all("SELECT day,SUM(CASE WHEN event='page' THEN hits ELSE 0 END) AS pages,SUM(CASE WHEN event='visit' THEN hits ELSE 0 END) AS visits,SUM(CASE WHEN event='download' THEN hits ELSE 0 END) AS downloads,SUM(CASE WHEN event='click' THEN hits ELSE 0 END) AS clicks,SUM(CASE WHEN event='engaged' THEN hits ELSE 0 END) AS engaged FROM analytics_counts WHERE "+where+' GROUP BY day ORDER BY day'),
   group('path'),group('country'),group('referrer','visit'),group('device'),group('browser'),group('language'),group('source','visit'),group('target','download'),group('target','click'),all("SELECT target AS label,SUM(hits) AS value FROM analytics_counts WHERE "+where+" AND event='click' AND target LIKE 'https://%' GROUP BY target ORDER BY value DESC"),db.prepare("SELECT value FROM admin_meta WHERE key='analytics_started'").first(),
-  db.prepare('SELECT event,SUM(hits) AS value FROM analytics_counts WHERE '+prev.where+' GROUP BY event').bind(...prev.args).all()
+  db.prepare('SELECT event,SUM(hits) AS value FROM analytics_counts WHERE '+prev.where+' GROUP BY event').bind(...prev.args).all(),
+  all(`SELECT path,
+   SUM(CASE WHEN event='page' THEN hits ELSE 0 END) AS views,
+   SUM(CASE WHEN event='visit' THEN hits ELSE 0 END) AS entries,
+   SUM(CASE WHEN event='visit' AND referrer IN ('google.com','google.es','google.cat','google.fr','google.de','google.it','google.co.uk','google.com.br','google.com.mx') THEN hits ELSE 0 END) AS google,
+   SUM(CASE WHEN event='engaged' THEN hits ELSE 0 END) AS engaged,
+   SUM(CASE WHEN event='download' THEN hits ELSE 0 END) AS downloads,
+   SUM(CASE WHEN event='click' AND target='play.google.com' THEN hits ELSE 0 END) AS play
+   FROM analytics_counts WHERE `+where+' GROUP BY path ORDER BY views DESC')
  ]);
  const retainedFrom=new Date(Date.parse(today)-399*dayMs).toISOString().slice(0,10),availableFrom=[meta?.value?.slice(0,10)||today,retainedFrom].sort().at(-1);
  const populated=new Map(daily.map(d=>[d.day,d])),series=[];
  for(let ms=Date.parse(start);ms<=Date.parse(end);ms+=dayMs){const day=new Date(ms).toISOString().slice(0,10),available=day>=availableFrom;series.push({day,available,...(available?(populated.get(day)||{pages:0,visits:0,downloads:0,clicks:0,engaged:0}):{pages:null,visits:null,downloads:null,clicks:null,engaged:null})})}
- return {filters:{path:path||'',country:country||''},from:start,to:end,started:meta?.value,availableFrom,partial:start<availableFrom,totals:Object.fromEntries(totals.map(t=>[t.event,t.value])),daily:series,pages,countries,referrers,devices,browsers,languages,sources,downloads,clicks,destinations,previous:{from:previousFrom,to:previousTo,complete:previousFrom>=availableFrom,totals:Object.fromEntries(previousTotals.results.map(t=>[t.event,t.value]))}};
+ return {performance,filters:{language,device,path:path||'',country:country||''},from:start,to:end,started:meta?.value,availableFrom,partial:start<availableFrom,totals:Object.fromEntries(totals.map(t=>[t.event,t.value])),daily:series,pages,countries,referrers,devices,browsers,languages,sources,downloads,clicks,destinations,previous:{from:previousFrom,to:previousTo,complete:previousFrom>=availableFrom,totals:Object.fromEntries(previousTotals.results.map(t=>[t.event,t.value]))}};
 }
