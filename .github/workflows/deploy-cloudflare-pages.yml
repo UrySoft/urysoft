@@ -42,7 +42,7 @@ jobs:
       - name: Prepare public site
         run: |
           mkdir -p "$RUNNER_TEMP/urysoft-pages"
-          git archive HEAD _headers _redirects _routes.json admin apps assets camery ayuda calaix descargas foldery googlefbc0563638bb9d4d.html index.html legal minairo robots.txt simbolos/index.html simbolos/ui.mjs simbolos/v1 simbolos/openapi.json sitemap.xml storagey teclairc tienda updates |
+          git archive HEAD _headers _redirects _routes.json admin apps assets camery ayuda calaix descargas foldery googlefbc0563638bb9d4d.html index.html legacy legal minairo robots.txt simbolos/index.html simbolos/ui.mjs simbolos/v1 simbolos/openapi.json sitemap.xml storagey teclairc tienda updates |
             tar -x -C "$RUNNER_TEMP/urysoft-pages"
       - name: Publish production
         env:
