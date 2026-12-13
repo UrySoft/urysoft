@@ -80,3 +80,23 @@ main { padding-bottom: 3rem; }
 #viewer img{display:block;max-height:72dvh;max-width:86vw;margin:auto;border-radius:10px}
 #viewer button{background:var(--bg);color:var(--accent);border:1px solid var(--line);padding:8px;border-radius:10px;margin:0 2px 10px;font-size:14px;min-height:44px}
 #viewer p{margin:8px 0 0}
+
+.guide-link{display:inline-block;padding:10px 12px;font-weight:650}
+#guide{margin:0 0 42px}
+.guide-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.guide-head h2{margin:0}
+#guide p,#guide small{color:var(--muted)}
+#guide details{background:var(--panel);border:1px solid var(--line);border-radius:18px;margin:12px 0}
+#guide summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(10px,2vw,24px);cursor:pointer;padding:clamp(14px,2vw,24px);list-style:none}
+#guide summary::-webkit-details-marker{display:none}
+#guide summary:after{content:'+';color:var(--accent);font-size:26px}
+#guide details[open] summary:after{content:'−'}
+#guide .num{font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}
+#guide strong{display:block;font-size:clamp(18px,2vw,23px);line-height:1.25}
+#guide small{display:block;font-size:15px;margin-top:5px}
+.lesson{padding:0 clamp(16px,4vw,48px) 8px}
+.lesson article{padding:20px 0;border-top:1px solid var(--line)}
+.lesson h3{margin:0;font-size:19px;line-height:1.35}
+.lesson p{max-width:76ch;margin:9px 0;line-height:1.66}
+.lesson a{display:inline-block;padding:6px 0;font-weight:650;text-underline-offset:4px}
+#guide summary:focus-visible{outline:2px solid var(--accent);border-radius:16px}
