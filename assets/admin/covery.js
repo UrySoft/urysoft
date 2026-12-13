@@ -1,5 +1,5 @@
 // All user-supplied values go through textContent.
-export function coverifyPanel(request){
+export function coveryPanel(request){
  const el=id=>document.getElementById('cv-'+id);
  const make=(tag,label)=>{const n=document.createElement(tag);n.textContent=label??'';return n};
  const time=stamp=>new Date(stamp).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'});
@@ -10,7 +10,7 @@ export function coverifyPanel(request){
   const g=++generation,box=el('data'),status=el('status');
   box.replaceChildren();status.textContent='Cargando…';
   try{
-   const data=await request('coverify','POST',account?{id:account.id,page:offset}:{q:term,page:offset});
+   const data=await request('covery','POST',account?{id:account.id,page:offset}:{q:term,page:offset});
    if(g!==generation)return;
    const table=make('table'),head=table.createTHead().insertRow(),body=table.createTBody();
    const labels=account?['Fecha','Acción','Tema','Intérprete']:['Cuenta','Registro','Último uso','Actividad compartida','Escuchas'];

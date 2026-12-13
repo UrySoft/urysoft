@@ -13,11 +13,11 @@ async function request(path,method='GET',body){
  const r=await fetch('/api/admin/'+path,{method,headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const data=await r.json();if(token!==session)throw Error('Sesión cerrada.');if(!r.ok){if(r.status===401)signOut();throw Error(data.error||'No se pudo completar la operación.')}return data;
 }
-import { coverifyPanel } from './coverify.js';
-const musicAccounts=coverifyPanel(request);
+import { coveryPanel } from './covery.js';
+const musicAccounts=coveryPanel(request);
 const moderationQueue=appReportQueue(request);
 function message(s){$('#status').textContent=s}
-function view(id){if(id==='coverify')musicAccounts.load();for(const el of document.querySelectorAll('.view'))el.hidden=el.id!==id;for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-selected',String(b.dataset.view===id));if(['analytics','overview'].includes(id))renderAnalytics();if(id==='comments')loadComments();if(id==='reports')loadReports();if(id==='app-reports')moderationQueue.load();if(id==='seo')loadSEO();if(id==='operations')loadOperations();if(id==='audit')loadAudit()}
+function view(id){if(id==='covery')musicAccounts.load();for(const el of document.querySelectorAll('.view'))el.hidden=el.id!==id;for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-selected',String(b.dataset.view===id));if(['analytics','overview'].includes(id))renderAnalytics();if(id==='comments')loadComments();if(id==='reports')loadReports();if(id==='app-reports')moderationQueue.load();if(id==='seo')loadSEO();if(id==='operations')loadOperations();if(id==='audit')loadAudit()}
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>view(b.dataset.view);
 function kpi(label,value){const el=make('div',undefined,'kpi');el.append(make('strong',number(value)),make('span',label));return el}
 function rows(title,items,format=x=>x){const panel=make('section',undefined,'panel');panel.append(make('h2',title));if(!items.length)panel.append(make('p','Todavía no hay datos en este periodo.','note'));const max=Math.max(1,...items.map(i=>i.value));for(const row of items){const el=make('div',undefined,'metric-row'),bar=make('span',undefined,'bar'),fill=make('i');fill.style.width=(row.value/max*100)+'%';bar.append(fill);el.append(make('span',format(row.label)||'Sin campaña'),make('strong',number(row.value)),bar);panel.append(el)}return panel}

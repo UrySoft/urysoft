@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {generateKeyPairSync,sign,createHash,randomBytes} from 'node:crypto';
-import {fixture} from './coverify-fixture.mjs';
-import {onRequest as accounts} from '../functions/api/coverify/[[path]].js';
-import {onRequest as bureau} from '../functions/api/admin/coverify.js';
-const {env,db}=fixture(),root='https://coverify.test';
+import {fixture} from './covery-fixture.mjs';
+import {onRequest as accounts} from '../functions/api/covery/[[path]].js';
+import {onRequest as bureau} from '../functions/api/admin/covery.js';
+const {env,db}=fixture(),root='https://covery.test';
 const call=async(op,body={},token='',status=200)=>{
  const admin=op.startsWith('admin/'),headers={'Content-Type':'application/json',Origin:root,Authorization:'Bearer '+token};
- const request=new Request(root+'/api/'+(admin?'':'coverify/')+op,{method:admin?'GET':'POST',headers,body:admin?undefined:JSON.stringify(body)});
+ const request=new Request(root+'/api/'+(admin?'':'covery/')+op,{method:admin?'GET':'POST',headers,body:admin?undefined:JSON.stringify(body)});
  const r=await (admin?bureau:accounts)({env,request}),value=await r.json();assert.equal(r.status,status,op+' '+(value.error||''));assert.equal(r.headers.get('Cache-Control'),'no-store');return value;
 };
 const hash=x=>createHash('sha256').update(x).digest('hex'),rnd=()=>randomBytes(32).toString('hex');
@@ -29,7 +29,7 @@ const ev={nonce:rnd().slice(0,32),kind:'play',stamp:Date.now(),track:'JZGm2',tit
 await call('activity',{events:[ev,ev],epoch:0},a.token);
 assert.equal((await call('sync',{},a2.token)).plays.length,1);
 assert.ok((await call('activity',{events:[ev],epoch:0},b.token)).skipped);
-await call('admin/coverify',{},a.token,401);
+await call('admin/covery',{},a.token,401);
 const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:2048});
 const jwk={...publicKey.export({format:'jwk'}),kid:'k',alg:'RS256'};
 const orig=globalThis.fetch;
@@ -41,11 +41,11 @@ function credential(email,sub,nonce,overrides={}){
  return body+'.'+sign('RSA-SHA256',Buffer.from(body),privateKey).toString('base64url');
 }
 const owner=credential(env.COMMENTS_ADMIN_EMAIL,'owner','n');
-assert.equal((await call('admin/coverify',{},owner)).total,2);
-const query=await bureau({env,request:new Request(root+'/api/admin/coverify',{method:'POST',headers:{Origin:root,Authorization:'Bearer '+owner,'Content-Type':'application/json'},body:JSON.stringify({q:'Alex',page:0})})});
+assert.equal((await call('admin/covery',{},owner)).total,2);
+const query=await bureau({env,request:new Request(root+'/api/admin/covery',{method:'POST',headers:{Origin:root,Authorization:'Bearer '+owner,'Content-Type':'application/json'},body:JSON.stringify({q:'Alex',page:0})})});
 assert.equal((await query.json()).total,1);
-assert.equal((await call('admin/coverify?id='+a.profile.id,{},owner)).activity[0].artist,'Band');
-assert.ok(!/verifier|salt|digest|token|photo/.test(JSON.stringify(await call('admin/coverify',{},owner))));
+assert.equal((await call('admin/covery?id='+a.profile.id,{},owner)).activity[0].artist,'Band');
+assert.ok(!/verifier|salt|digest|token|photo/.test(JSON.stringify(await call('admin/covery',{},owner))));
 async function ticket(email,sub){
  const secret=rnd(),challenge=hash(secret),credentialToken=credential(email,sub,challenge);
  const {code}=await call('google',{challenge,credential:credentialToken});return {code,secret};
@@ -69,8 +69,8 @@ await call('remember',{remember:false},a2.token);await call('logout',{},a2.token
 await call('sync',{},a2.token,401);await call('delete',{proof:rnd()},a.token,403);
 await call('delete',{proof:auth.proof},a.token);
 await call('sync',{},g.token,401);await call('sync',{},a.token,401);
-assert.equal((await call('admin/coverify',{},owner)).total,1);await call('sync',{},b.token);
-assert.equal(db.prepare('SELECT count(*) n FROM cv25_activity').get().n,0);
-assert.equal(db.prepare('SELECT count(*) n FROM cv25_sessions').get().n,1);
+assert.equal((await call('admin/covery',{},owner)).total,1);await call('sync',{},b.token);
+assert.equal(db.prepare('SELECT count(*) n FROM covery_activity').get().n,0);
+assert.equal(db.prepare('SELECT count(*) n FROM covery_sessions').get().n,1);
 globalThis.fetch=orig;
 console.log('PASS accounts, per-device tokens, privacy, history, erasure, conflicts, admin-only, signed test Google proofs, nonce, audience, binding and replay.');

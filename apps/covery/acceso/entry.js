@@ -5,20 +5,20 @@ const index=['es','ca','en'].indexOf(fragment.get('lang')||navigator.language.sl
 const t=s=>s.split('|')[index<0?2:index],info=document.getElementById('info');
 document.documentElement.lang=['es','ca','en'][index<0?2:index];
 document.getElementById('title').textContent=t('Confirma tu cuenta|Confirma el compte|Confirm your account');
-function error(){info.textContent=t('Vuelve a Coverify e inténtalo otra vez.|Torna a Coverify i prova-ho de nou.|Return to Coverify and try again.')}
+function error(){info.textContent=t('Vuelve a Covery e inténtalo otra vez.|Torna a Covery i prova-ho de nou.|Return to Covery and try again.')}
 async function finish({credential}){
  try{
-  const res=await fetch('/api/coverify/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({challenge,credential})});
+  const res=await fetch('/api/covery/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({challenge,credential})});
   const data=await res.json();if(!res.ok||!/^[a-f0-9]{64}$/.test(data.code))throw Error();
   document.getElementById('google').replaceChildren();info.textContent=t('Cuenta confirmada. Continúa en la aplicación.|Compte confirmat. Continua a l’aplicació.|Account confirmed. Continue in the app.');
-  const link=document.getElementById('open');link.href='coverifylogin://finish?code='+data.code;link.textContent=t('Volver a Coverify|Torna a Coverify|Return to Coverify');link.hidden=false;
+  const link=document.getElementById('open');link.href='coverylogin://finish?code='+data.code;link.textContent=t('Volver a Covery|Torna a Covery|Return to Covery');link.hidden=false;
   link.onclick=()=>{setTimeout(()=>{link.removeAttribute('href');link.hidden=true},500)};
  }catch{error()}
 }
 async function start(){
  try{
   if(!/^[a-f0-9]{64}$/.test(challenge))throw Error();
-  info.textContent=t('Continúa solo si has iniciado esta acción en Coverify.|Continua només si has iniciat aquesta acció a Coverify.|Only continue if you started this action in Coverify.');
+  info.textContent=t('Continúa solo si has iniciado esta acción en Covery.|Continua només si has iniciat aquesta acció a Covery.|Only continue if you started this action in Covery.');
   const config=await (await fetch('/api/comments/config')).json();
   if(!config.googleClientId)throw Error();
   const g=document.createElement('script');g.src='https://accounts.google.com/gsi/client';
