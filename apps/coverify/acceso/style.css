@@ -1,0 +1,3 @@
+body{background:#121118;color:#fcf9fe;display:grid;place-items:center;min-height:90vh;font:16px/1.5 system-ui,sans-serif}
+main{width:min(360px,89vw);text-align:center}.word{font-weight:800;font-size:31px;letter-spacing:-1px}.word small{display:block;font:12px system-ui;letter-spacing:.2px;color:#b9acca}p{color:#d4cbdd}#google{display:flex;justify-content:center}a{display:block;padding:14px 20px;font-weight:bold;text-decoration:none;background:#d6bdff;color:#231537;border-radius:32px}[hidden]{display:none}
+@media(prefers-color-scheme:light){body{background:#faf9fd;color:#21192c}p,.word small{color:#504263}a{background:#6739aa;color:white}}

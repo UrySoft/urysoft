@@ -13,3 +13,5 @@
 .filters select,.filters input{max-width:100%}.filters input[type=checkbox]{min-height:0;width:auto}
 @media(min-width:1050px){#analytics-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:620px){.section-head{flex-wrap:wrap}.series-key{font-size:12px}.kpi small{font-size:12px}.table-scroll td,.table-scroll th{overflow-wrap:normal}}
+
+#cv-data .cv-scroll{overflow:auto;margin:16px 0}#cv-data table{width:100%;text-align:left;border-collapse:collapse;min-width:640px}#cv-data :is(th,td){padding:12px 8px;border-bottom:1px solid #87839b44}#cv-data button{margin:4px;max-width:22em;overflow-wrap:anywhere}
