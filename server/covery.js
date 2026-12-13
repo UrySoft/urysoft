@@ -13,14 +13,7 @@ const schema=[
 ];
 const initialized=new WeakSet();
 async function setup(db){
- if(!initialized.has(db)){
-  // Approved retirement of the previous standalone music service. Other UrySoft data is out of scope.
-  const retired=['cv25_activity','cv25_google','cv25_sessions','cv25_users'];
-  await db.batch([...schema,...retired.map(name=>'DROP TABLE IF EXISTS '+name)].map(q=>db.prepare(q)));
-  const check=await db.prepare("SELECT count(*) AS remaining FROM sqlite_master WHERE type='table' AND name IN ('cv25_activity','cv25_google','cv25_sessions','cv25_users')").first();
-  if(!check||Number(check.remaining)!==0)fail('unavailable',503);
-  initialized.add(db)
- }
+ if(!initialized.has(db)){await db.batch(schema.map(q=>db.prepare(q)));initialized.add(db)}
 }
 const bytes=s=>new TextEncoder().encode(s);
 const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
