@@ -146,9 +146,9 @@ main h2{font-size:clamp(26px,3vw,39px);letter-spacing:-.04em;text-wrap:balance}
 }
 @media(max-width:680px){
 .stage{min-height:0}
-.stage .concert{height:clamp(300px,83vw,420px);object-position:77% 25%}
+.stage .concert{height:clamp(300px,83vw,420px);object-position:69% 25%}
 .stage:before{background:linear-gradient(0deg,#100b21 1%,#100b21e6 19%,transparent 67%) top/100% clamp(300px,83vw,420px) no-repeat,linear-gradient(90deg,#0b071948,transparent)}
-.stage .stage-inner{padding-block:clamp(190px,53vw,275px) 20px}
+.stage .stage-inner{padding-block:clamp(258px,72vw,364px) 20px}
 .stage .hero-copy{max-width:none}
 .stage .product-identity{gap:12px}
 .stage .product-identity .product-name{font-size:clamp(38px,11vw,60px)}
@@ -178,4 +178,9 @@ main h2{font-size:clamp(26px,3vw,39px);letter-spacing:-.04em;text-wrap:balance}
 html[data-theme=light] :is(#backShot,#nextShot,#toggle-guide){background:#e2f7f3;border-color:#94d4c8;color:#07564f}
 html[data-theme] :is(#backShot,#nextShot,#toggle-guide):is(:hover,:active){background:#78f6dc;color:#08232a;border-color:#78f6dc}
 :is(#backShot,#nextShot,#toggle-guide):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-@media(max-width:420px){.gallery-top button.control{padding-inline:12px;gap:5px}.stage .product-identity{justify-content:center}.stage h1.product-name small{font-size:clamp(13px,4vw,16px)}}
+@media(max-width:420px){.gallery-top button.control{padding-inline:12px;gap:5px}.stage h1.product-name small{font-size:clamp(13px,4vw,16px)}}
+
+@media(max-width:680px){
+  .stage .product-identity{justify-content:flex-start}
+  .stage .product-identity>div,.stage .product-identity h1.product-name{text-align:left}
+}
