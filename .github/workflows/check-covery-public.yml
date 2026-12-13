@@ -12,6 +12,6 @@ jobs:
         run: |
           for path in / /apps/covery/ /apps/covery/comic.png /apps/covery/icon.svg /apps/torrenty/; do
             echo "Testing $path"
-            curl --max-time 15 -LsS -o /tmp/page -w '%{http_code} %{content_type} %{size_download} %{url_effective}\n' "https://urysoft.pages.dev$path" || continue
+            curl --retry 1 --max-time 15 -LsS -o /tmp/page -w '%{http_code} %{content_type} %{size_download} %{url_effective}\n' "https://urysoft.pages.dev$path" || continue
             grep -aoE '<title>[^<]{0,130}|Covery|Error [0-9]{3,4}' /tmp/page | sort | uniq -c || true
           done
