@@ -68,7 +68,13 @@ main { padding-bottom: 3rem; }
 .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px}
 .rail a{flex:0 0 clamp(146px,38vw,216px);scroll-snap-align:start;text-align:center;text-decoration:none;color:var(--text);font-weight:650}
 .rail img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
-.rail .wide{flex-basis:min(85%,620px);align-self:center}
+.tv-shot{display:block;width:min(100%,680px);margin:32px auto 0;color:var(--text);text-align:center;text-decoration:none;font-weight:700}
+.tv-frame{position:relative;display:block;background:#050609;border:clamp(5px,1vw,10px) solid #191c24;border-bottom-width:12px;border-radius:4px;box-shadow:0 0 0 1px #626772,0 9px 18px #0003;margin:0 auto 34px}
+.tv-frame:after{content:"";position:absolute;top:calc(100% + 12px);left:35%;width:30%;height:20px;background:linear-gradient(#15161b,#515762 76%,#242830 78%);clip-path:polygon(38% 0,62% 0,66% 74%,98% 80%,100% 100%,0 100%,2% 80%,34% 74%)}
+.tv-frame:before{content:"";position:absolute;bottom:-8px;right:4%;width:4px;height:4px;border-radius:50%;background:#64ebd2}
+.tv-shot img{display:block;width:100%;height:auto}
+#viewer .tv-frame img{border-radius:0;max-width:80vw;max-height:54dvh}
+#viewer .tv-frame{width:fit-content;margin-top:4px}
 #viewer{padding:12px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;text-align:center;max-width:96vw}
 #viewer::backdrop{background:#020619df}
 #viewer img{display:block;max-height:72dvh;max-width:86vw;margin:auto;border-radius:10px}
