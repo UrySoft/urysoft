@@ -41,6 +41,32 @@ function credential(email,sub,nonce,overrides={}){
  return body+'.'+sign('RSA-SHA256',Buffer.from(body),privateKey).toString('base64url');
 }
 const owner=credential(env.COMMENTS_ADMIN_EMAIL,'owner','n');
+const review=async(body,status=200)=>{
+ const r=await bureau({env,request:new Request(root+'/api/admin/covery',{method:'POST',headers:{Origin:root,Authorization:'Bearer '+owner,'Content-Type':'application/json'},body:JSON.stringify({catalog:'1',...body})})});
+ assert.equal(r.status,status);return r.json()
+}
+const proposal={track:'wV5xk',performer:'AEVUM',before:['Poker Face','','',''],values:['Poker Face','Lady Gaga','The Fame','2008']};
+await call('suggest',proposal,'',401);
+await call('suggest',proposal,a.token);
+assert.equal((await call('reviews',{seq:0},b.token)).rows.length,0);
+const edit={decision:'accepted',key:1,values:JSON.stringify(proposal.values)};
+assert.equal((await review({})).rows[0].status,'pending');
+assert.equal((await review(edit)).rows[0].status,'accepted');
+await review(edit,409);
+assert.deepEqual((await call('reviews',{seq:0},b.token)).rows[0].values,proposal.values);
+assert.equal((await call('reviews',{seq:1},b.token)).rows.length,0);
+await call('suggest',proposal,a.token);
+await review({key:2,decision:'rejected'});
+assert.equal((await call('reviews',{seq:0},b.token)).rows.length,1);
+const cachedFetch=globalThis.fetch;
+globalThis.fetch=async()=>Response.json({data:[{id:'ab123',title:'Example Cover',is_available:true,is_streamable:true,is_stream_gated:false,duration:200,user:{handle:'artist',name:'Artist'},permalink:'/artist/example',created_at:'2026-01-03',access:{stream:true}}]});
+assert.equal((await call('daily')).added,1);
+assert.ok((await call('daily')).next>Date.now());
+assert.equal((await call('feed')).items.length,1);
+assert.equal((await call('feed',{seq:1})).items.length,0);
+assert.equal((await review({})).health.added,1);
+globalThis.fetch=cachedFetch;
+console.log('PASS suggestion to Bureau, independent account, single approval, rejection, delta, daily catalogue and permissions')
 assert.equal((await call('admin/covery',{},owner)).total,2);
 const query=await bureau({env,request:new Request(root+'/api/admin/covery',{method:'POST',headers:{Origin:root,Authorization:'Bearer '+owner,'Content-Type':'application/json'},body:JSON.stringify({q:'Alex',page:0})})});
 assert.equal((await query.json()).total,1);

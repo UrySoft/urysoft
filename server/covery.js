@@ -1,8 +1,17 @@
+import {baseline} from './covery-stats.js';
 import {json,authorize,readBody,sameOrigin,rateLimit} from './admin-common.js';
 import {folderyGoogle} from './foldery-google.js';
 
 // One identity, many independent revocable device sessions. No shared tables with app billing.
 const schema=[
+ "CREATE TABLE IF NOT EXISTS covery_schedule (id INTEGER PRIMARY KEY, due INTEGER, lastRun INTEGER, added INTEGER, checked INTEGER, sources INTEGER)",
+
+ "CREATE TABLE IF NOT EXISTS covery_edits (id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT REFERENCES covery_users(id) ON DELETE SET NULL,track TEXT NOT NULL,performer TEXT,old TEXT,proposal TEXT,status TEXT DEFAULT 'pending',created INTEGER,decided INTEGER)",
+ "CREATE INDEX IF NOT EXISTS edits27 ON covery_edits(status,id)",
+ "CREATE TABLE IF NOT EXISTS covery_changes (seq INTEGER PRIMARY KEY AUTOINCREMENT,edit INTEGER UNIQUE,track TEXT,body TEXT)",
+ "CREATE TABLE IF NOT EXISTS covery_feed (seq INTEGER PRIMARY KEY AUTOINCREMENT,track TEXT UNIQUE,fingerprint TEXT UNIQUE,body TEXT,date TEXT)",
+
+ "CREATE INDEX IF NOT EXISTS covery_dates ON covery_feed(date)",
  'CREATE TABLE IF NOT EXISTS covery_users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, alias TEXT NOT NULL DEFAULT \'\', photo TEXT NOT NULL DEFAULT \'\', google TEXT UNIQUE, salt TEXT, verifier TEXT, music TEXT NOT NULL DEFAULT \'{}\', revision INTEGER NOT NULL DEFAULT 0, sharing INTEGER NOT NULL DEFAULT 0, epoch INTEGER NOT NULL DEFAULT 0, wiped INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, seen INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS covery_sessions (digest TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES covery_users(id) ON DELETE CASCADE, expires INTEGER NOT NULL, persistent INTEGER NOT NULL)',
  'CREATE INDEX IF NOT EXISTS covery_owner ON covery_sessions(uid)',
@@ -102,11 +111,62 @@ async function googleTicket(db,b){
  const g=await db.prepare('DELETE FROM covery_google WHERE hash=? AND challenge=? AND expires>? RETURNING subject,email').bind(await sha(b.code),await sha(b.secret),Date.now()).first();
  if(!g)fail('google',403);return g;
 }
-async function controller(request,env){
+function reviewFields(arr,strict=true){
+ requireValue(Array.isArray(arr)&&arr.length===4)
+ const v=arr.map(x=>text(x,strict?180:350))
+ requireValue(v[0]&&(!strict||!v[3]||(/^[0-9]{4}$/.test(v[3])&&+v[3]>=1000&&+v[3]<=new Date().getUTCFullYear())))
+ return v
+}
+function cursor(value){
+ const n=value??0;requireValue(Number.isSafeInteger(n)&&n>=0);return n
+}
+// The clock and fixed source list belong to the server. Callers cannot supply URLs or tracks.
+async function refreshCatalog(db){
+ const now=Date.now(),state=await db.prepare('SELECT due,lastRun FROM covery_schedule WHERE id=1').first();
+ if(state?.due>now)return {next:state.due,lastRun:state.lastRun};
+ const locked=await db.prepare('INSERT INTO covery_schedule(id,due) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET due=excluded.due WHERE due<=? RETURNING id').bind(now+3600000,now).first();
+ if(!locked)return {busy:true};
+ const terms=['cover','tribute to','versión acústica','カバー','metal cover','cover song'];
+ const today=new Date(now).toISOString().slice(0,10),items=new Map();
+ let sources=0;
+ await Promise.all(terms.map(async term=>{
+  try{
+   const u=new URL('https://api.audius.co/v1/tracks/search');
+   u.search=new URLSearchParams({query:term,sort_method:'recent',limit:'75'});
+   const response=await fetch(u,{redirect:'error',signal:AbortSignal.timeout(14000)});
+   if(!response.ok)return;
+   const data=(await response.json()).data;
+   if(!Array.isArray(data))return;
+   sources++;
+   for(const x of data.slice(0,75)){
+    if(!x||!track(x.id)||!x.is_available||!x.is_streamable||x.is_stream_gated!==false||x.is_delete||x.is_unlisted||!x.access?.stream||!x.user?.handle||!x.user.name||!Number.isFinite(x.duration)||x.duration<75||x.duration>900)continue;
+    if(typeof x.title!=='string'||x.title.length<6||!/^\/(?!\/)/.test(x.permalink||'')||!/^\d{4}-\d\d-\d\d/.test(x.release_date||x.created_at||''))continue;
+    if(!x.cover_original_artist&&!/\b(?:covers?|tribute to|tributo a|versi[oó]n ac[uú]stica)\b/i.test(x.title))continue;
+    if(/karaoke|tutorial|official video|backing track|under cover|cover art/i.test(x.title))continue;
+    const slim={user:{name:x.user.name,handle:x.user.handle},access:{stream:true}};
+    for(const k of ['id','title','duration','permalink','genre','release_date','created_at','license','is_available','is_streamable','is_stream_gated','cover_original_artist','cover_original_song_title'])slim[k]=x[k];
+    const fp=(x.user.handle+'|'+x.title).normalize('NFKC').toLowerCase().trim();
+    if(JSON.stringify(slim).length<5000)items.set(x.id,[x.id,fp,JSON.stringify(slim),today])
+   }
+  }catch{}
+ }));
+ if(!sources)fail('unavailable',503);
+ const rows=[...items.values()];let added=0;
+ for(let i=0;i<rows.length;i+=20){
+  const block=rows.slice(i,i+20);
+  const statement='INSERT OR IGNORE INTO covery_feed(track,fingerprint,body,date) VALUES '+block.map(()=>'(?,?,?,?)').join(',');
+  const result=await db.prepare(statement).bind(...block.flat()).run();
+  added+=(result.meta||result).changes;
+ }
+ const next=(Math.floor(now/day)+1)*day;
+ await db.prepare('UPDATE covery_schedule SET due=?,lastRun=?,added=?,checked=?,sources=? WHERE id=1').bind(next,now,added,rows.length,sources).run();
+ return {lastRun:now,added,checked:rows.length,sources,next}
+}
+async function controller(request,env,defer){
  const db=env.COMMENTS_DB,op=new URL(request.url).pathname.split('/').pop();
  if(request.method!=='POST'||(request.headers.has('Origin')&&!sameOrigin(request)))fail('denied',403);
  if(!db)fail('unavailable',503);
- if(!['login','register','exchange','google','logout','delete','link','profile','remember','clear','sync','activity'].includes(op))fail('missing',404);
+ if(!['feed','daily','reviews','suggest','login','register','exchange','google','logout','delete','link','profile','remember','clear','sync','activity'].includes(op))fail('missing',404);
  const b=await readBody(request,600000);
  requireValue(b&&typeof b==='object'&&!Array.isArray(b));await setup(db);
  const limited=async (scope,n,period=600000)=>{if(!await rateLimit(request,env,'covery:'+scope,n,period))fail('limit',429)};
@@ -145,7 +205,27 @@ async function controller(request,env){
   }
   return newSession(db,u,b.remember);
  }
+ 
+ if(op==='daily')return json(await refreshCatalog(db))
+ if(op==='feed'){
+  const page=await db.prepare('SELECT seq,body FROM covery_feed WHERE seq>? ORDER BY seq LIMIT 75').bind(cursor(b.seq)).all()
+  if(defer)defer(refreshCatalog(db).catch(()=>{}))
+  return json({seq:page.results.at(-1)?.seq||0,items:page.results.map(r=>JSON.parse(r.body))})
+ }
  const {user:u,key}=await identify(request,db);
+ if(op==='suggest'){
+  await limited('suggest',25);
+  requireValue(track(b.track));
+  const values=reviewFields(b.values),old=reviewFields(b.before,false);
+  requireValue(JSON.stringify(old)!==JSON.stringify(values));
+  await db.prepare('INSERT INTO covery_edits(uid,track,performer,old,proposal,created) VALUES(?,?,?,?,?,?)').bind(u.id,b.track,text(b.performer,100),JSON.stringify(old),JSON.stringify(values),Date.now()).run()
+  return json({accepted:true})
+ }
+ if(op==='reviews'){
+  const rows=await db.prepare('SELECT seq,track,body FROM covery_changes WHERE seq>? ORDER BY seq LIMIT 100').bind(cursor(b.seq)).all()
+  return json({rows:rows.results.map(r=>({seq:r.seq,track:r.track,values:JSON.parse(r.body)}))})
+ }
+
  const q=(sql,...args)=>db.prepare(sql).bind(...args);
  if(op==='logout'){await q('DELETE FROM covery_sessions WHERE digest=?',key).run();return json({ok:true})}
  if(op==='remember'){
@@ -166,7 +246,7 @@ async function controller(request,env){
    const t=await googleTicket(db,b);
    if(!u.google||t.subject!==u.google)fail('different',403);
   }else await checkPassword(u,b.proof);
-  await db.batch([q('DELETE FROM covery_activity WHERE uid=?',u.id),q('DELETE FROM covery_sessions WHERE uid=?',u.id),q('DELETE FROM covery_google WHERE subject=? OR email=?',u.google,u.email),q('DELETE FROM covery_users WHERE id=?',u.id)]);
+  await db.batch([q("DELETE FROM covery_edits WHERE uid=? AND status!='accepted'",u.id),q('UPDATE covery_edits SET uid=NULL,old=NULL,proposal=NULL WHERE uid=?',u.id),q('DELETE FROM covery_activity WHERE uid=?',u.id),q('DELETE FROM covery_sessions WHERE uid=?',u.id),q('DELETE FROM covery_google WHERE subject=? OR email=?',u.google,u.email),q('DELETE FROM covery_users WHERE id=?',u.id)]);
   return json({deleted:true});
  }
  if(op==='profile'){
@@ -212,13 +292,29 @@ async function controller(request,env){
  fail('missing',404);
 }
 function errorResponse(e){return json({error:e.error||'unavailable'},Number.isInteger(e.status)?e.status:503)}
-export async function covery({request,env}){try{return await controller(request,env)}catch(e){return errorResponse(e)}}
+export async function covery(ctx){try{return await controller(ctx.request,ctx.env,ctx.waitUntil?task=>ctx.waitUntil(task):null)}catch(e){return errorResponse(e)}}
 
 export async function coveryAdmin({request,env}){
  try{
   if((request.method!=='GET'&&(request.method!=='POST'||!sameOrigin(request)))||!await authorize(request,env))fail('unauthorized',401);
   const db=env.COMMENTS_DB;await setup(db);
-  const params=request.method==='POST'?new URLSearchParams(await readBody(request,1500)):new URL(request.url).searchParams,id=params.get('id'),page=Math.min(100000,Math.max(0,parseInt(params.get('page'),10)||0));
+  const params=request.method==='POST'?new URLSearchParams(await readBody(request,5000)):new URL(request.url).searchParams,id=params.get('id'),page=Math.min(100000,Math.max(0,parseInt(params.get('page'),10)||0));
+  if(params.get('catalog')==='1'){
+   if(params.get('decision')){
+    requireValue(request.method==='POST');
+    const accepted=params.get('decision')==='accepted',key=Number(params.get('key'));
+    requireValue(key>0&&['accepted','rejected'].includes(params.get('decision')))
+    const batch=[]
+    if(accepted)batch.push(db.prepare("INSERT INTO covery_changes(edit,track,body) SELECT id,track,? FROM covery_edits WHERE id=? AND status='pending'").bind(JSON.stringify(reviewFields(JSON.parse(params.get('values')))),key))
+    batch.push(db.prepare("UPDATE covery_edits SET status=?,decided=? WHERE id=? AND status='pending'").bind(params.get('decision'),Date.now(),key))
+    const result=await db.batch(batch)
+    if(!(result.at(-1).meta||result.at(-1)).changes)fail('conflict',409)
+   }
+   const rows=await db.prepare("SELECT e.id,e.track,e.performer,e.old,e.proposal,e.status,e.created,e.decided,c.body FROM covery_edits e LEFT JOIN covery_changes c ON e.id=c.edit ORDER BY (e.status='pending') DESC,e.id DESC LIMIT 26 OFFSET ?").bind(page*25).all()
+   const growth=await db.prepare('SELECT date,count(*) AS n FROM covery_feed GROUP BY date ORDER BY date DESC LIMIT 30').all()
+   const health=await db.prepare('SELECT lastRun,added,checked,sources FROM covery_schedule WHERE id=1').first()
+   return json({baseline,health,growth:growth.results,rows:rows.results.slice(0,25),more:rows.results.length>25})
+  }
   if(id){
    requireValue(/^[\da-f]{32}$/.test(id));
    const data=await db.prepare('SELECT stamp,kind,track,title,artist FROM covery_activity WHERE uid=? ORDER BY stamp DESC,nonce LIMIT 51 OFFSET ?').bind(id,page*50).all();

@@ -15,3 +15,10 @@
 @media(max-width:620px){.section-head{flex-wrap:wrap}.series-key{font-size:12px}.kpi small{font-size:12px}.table-scroll td,.table-scroll th{overflow-wrap:normal}}
 
 #cv-data .cv-scroll{overflow:auto;margin:16px 0}#cv-data table{width:100%;text-align:left;border-collapse:collapse;min-width:640px}#cv-data :is(th,td){padding:12px 8px;border-bottom:1px solid #87839b44}#cv-data button{margin:4px;max-width:22em;overflow-wrap:anywhere}
+
+#cv-data .cv-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.cv-metrics>div,.cv-review{border:1px solid var(--line);border-radius:14px;padding:14px;overflow-wrap:anywhere}
+.cv-metrics strong,.cv-metrics span{display:block}.cv-metrics strong{color:var(--accent);font-size:24px}.cv-metrics span{color:var(--muted);font-size:14px}
+.cv-review label{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;margin:10px 0;color:var(--muted)}
+.cv-review input{min-width:0;width:100%}.cv-review br,.cv-review+hr{display:none}.cv-review{margin:12px 0}.cv-review button:first-of-type{background:var(--accent);color:var(--bg)}
+@media(max-width:640px){.cv-review label{grid-template-columns:1fr;gap:4px}}

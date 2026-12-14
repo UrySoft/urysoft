@@ -17,7 +17,7 @@
     "/api/play-billing/widgery", "/api/play-billing/teclairc", "/api/play-billing/storagey",
     "/api/review-access/minairo", "/api/review-access/widgery", "/api/review-access/teclairc", "/api/review-access/storagey",
     "/api/camery/*",
-    "/api/covery/*", "/descargas/covery/Covery-1.0.0.apk", "/descargas/covery/Covery-1.1.1.apk"
+    "/api/covery/*", "/descargas/covery/Covery-1.0.0.apk", "/descargas/covery/Covery-1.1.1.apk", "/descargas/covery/Covery-1.2.0.apk"
   ],
   "exclude": []
 }

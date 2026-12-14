@@ -12,7 +12,7 @@ export function coveryPanel(request){
   try{
    const data=await request('covery','POST',account?{id:account.id,page:offset}:{q:term,page:offset});
    if(g!==generation)return;
-   const table=make('table'),head=table.createTHead().insertRow(),body=table.createTBody();
+   box.append(action("Catálogo y sugerencias",()=>catalog()));const table=make('table'),head=table.createTHead().insertRow(),body=table.createTBody();
    const labels=account?['Fecha','Acción','Tema','Intérprete']:['Cuenta','Registro','Último uso','Actividad compartida','Escuchas'];
    for(const s of labels)head.append(make('th',s));
    const row=cells=>{const tr=body.insertRow();for(const cell of cells)tr.insertCell().append(cell instanceof Node?cell:String(cell))};
@@ -34,6 +34,39 @@ export function coveryPanel(request){
    if(offset>0)box.append(action('Anterior',()=>render(account,offset-1)));
    if(account?data.more:data.total>(offset+1)*50)box.append(action('Siguiente',()=>render(account,offset+1)));
   }catch(e){if(g===generation)status.textContent='No se han podido consultar las cuentas.'}
+ }
+ async function catalog(page=0,decision={}){
+  const g=++generation,box=el('data'),status=el('status');
+  status.textContent='Cargando catálogo…'
+  try{
+   const data=await request('covery','POST',{catalog:'1',page,...decision})
+   if(g!==generation)return
+   status.textContent='Catálogo de distribución y revisiones'
+   box.replaceChildren(action('Ver cuentas',()=>render()),make('h2','Covery '+data.baseline.version))
+   const metrics=make('div');metrics.className='cv-metrics'
+   for(const [name,value] of Object.entries(data.baseline.metrics)){
+    const metric=make('div');metric.append(make('strong',value.toLocaleString('es-ES')),make('span',name));metrics.append(metric)
+   }
+   box.append(metrics)
+   box.append(make('p',data.health?.lastRun?'Última sincronización · '+time(data.health.lastRun)+' · '+data.health.added+' altas de '+data.health.checked+' candidatas · '+data.health.sources+' de 6 búsquedas completadas':'Primera sincronización pendiente'))
+   box.append(make('h3','Altas en la nube antes del filtro local'))
+   for(const row of data.growth)box.append(make('p',row.date+' · '+row.n))
+   box.append(make('h2','Sugerencias e historial'))
+   if(!data.rows.length)box.append(make('p','Sin sugerencias'))
+   for(const row of data.rows){
+    const card=make('article'),pending=row.status==='pending',inputs=[]
+    card.className='cv-review';card.append(make('h3',row.performer+' · '+row.track),make('p',time(row.decided||row.created)+' · '+({pending:'Pendiente',accepted:'Aceptada',rejected:'Rechazada'})[row.status]))
+    const values=JSON.parse(row.body||row.proposal),prior=JSON.parse(row.old)||[]
+    for(const [i,title] of ['Título','Artista','Álbum','Año'].entries()){
+     const label=make('label',title+' · '+(prior[i]||'—')+' → ')
+     const input=make('input');input.value=values[i];input.disabled=!pending;input.maxLength=i===3?4:180;inputs.push(input);label.append(input);card.append(label,make('br'))
+    }
+    if(pending)for(const [key,name] of [['accepted','Aprobar cambios'],['rejected','Rechazar']])card.append(action(name,()=>catalog(page,{key:row.id,decision:key,values:JSON.stringify(inputs.map(i=>i.value))})))
+    box.append(card,make('hr'))
+   }
+   if(page)box.append(action('Anterior',()=>catalog(page-1)))
+   if(data.more)box.append(action('Siguiente',()=>catalog(page+1)))
+  }catch{if(g===generation)status.textContent='No se pudo completar. Revisa los campos y actualiza la lista.'}
  }
  el('filter').onsubmit=e=>{e.preventDefault();term=el('search').value.trim();render()};
  return {load:()=>render(null,page),clear};

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "app": "covery",
+  "status": "published",
+  "versionCode": 4,
+  "playVersionCode": 0,
+  "versionName": "1.2.0",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/covery/Covery-1.2.0.apk",
+  "sha256": "8ab9c4774a6f5bf590933cf38fdc9654055e1f8a5276241af1602fe641755d0e",
+  "changelog": {
+    "es": "Nuevo inicio, mapa de Descubrir, tema Lavanda y más versiones musicales.",
+    "ca": "Nou inici, mapa de Descobreix, tema Lavanda i més versions musicals.",
+    "en": "New home, discovery map, lavender theme and more covers."
+  }
+}

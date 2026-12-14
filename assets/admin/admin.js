@@ -13,7 +13,7 @@ async function request(path,method='GET',body){
  const r=await fetch('/api/admin/'+path,{method,headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const data=await r.json();if(token!==session)throw Error('Sesión cerrada.');if(!r.ok){if(r.status===401)signOut();throw Error(data.error||'No se pudo completar la operación.')}return data;
 }
-import { coveryPanel } from './covery.js';
+import { coveryPanel } from './covery.js?v=120';
 const musicAccounts=coveryPanel(request);
 const moderationQueue=appReportQueue(request);
 function message(s){$('#status').textContent=s}
