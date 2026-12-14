@@ -4,6 +4,7 @@ import {folderyGoogle} from './foldery-google.js';
 
 // One identity, many independent revocable device sessions. No shared tables with app billing.
 const schema=[
+ "CREATE TABLE IF NOT EXISTS covery_catalog_migration (step TEXT PRIMARY KEY)",
  "CREATE TABLE IF NOT EXISTS covery_schedule (id INTEGER PRIMARY KEY, due INTEGER, lastRun INTEGER, added INTEGER, checked INTEGER, sources INTEGER)",
 
  "CREATE TABLE IF NOT EXISTS covery_edits (id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT REFERENCES covery_users(id) ON DELETE SET NULL,track TEXT NOT NULL,performer TEXT,old TEXT,proposal TEXT,status TEXT DEFAULT 'pending',created INTEGER,decided INTEGER)",
@@ -18,7 +19,10 @@ const schema=[
  'CREATE INDEX IF NOT EXISTS covery_expire ON covery_sessions(expires)',
  'CREATE TABLE IF NOT EXISTS covery_google (hash TEXT PRIMARY KEY, challenge TEXT NOT NULL UNIQUE, subject TEXT NOT NULL, email TEXT NOT NULL, expires INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS covery_activity (uid TEXT NOT NULL REFERENCES covery_users(id) ON DELETE CASCADE, nonce TEXT NOT NULL, stamp INTEGER NOT NULL, kind TEXT NOT NULL, track TEXT NOT NULL, title TEXT NOT NULL, artist TEXT NOT NULL, PRIMARY KEY(uid,nonce))',
- 'CREATE INDEX IF NOT EXISTS covery_recent ON covery_activity(uid,stamp DESC)'
+ 'CREATE INDEX IF NOT EXISTS covery_recent ON covery_activity(uid,stamp DESC)',
+ "UPDATE covery_schedule SET due=0 WHERE id=1 AND lastRun IS NULL AND NOT EXISTS(SELECT 1 FROM covery_catalog_migration WHERE step='fetch2')",
+ "INSERT OR IGNORE INTO covery_catalog_migration(step) VALUES('fetch2')"
+
 ];
 const initialized=new WeakSet();
 async function setup(db){
@@ -128,13 +132,13 @@ async function refreshCatalog(db){
  if(!locked)return {busy:true};
  const terms=['cover','tribute to','versión acústica','カバー','metal cover','cover song'];
  const today=new Date(now).toISOString().slice(0,10),items=new Map();
- let sources=0;
+ let sources=0;const failures=[];
  await Promise.all(terms.map(async term=>{
   try{
    const u=new URL('https://api.audius.co/v1/tracks/search');
    u.search=new URLSearchParams({query:term,sort_method:'recent',limit:'75'});
-   const response=await fetch(u,{redirect:'error',signal:AbortSignal.timeout(14000)});
-   if(!response.ok)return;
+   const response=await fetch(u.href,{headers:{Accept:'application/json','User-Agent':'Covery/1.2.0 (+https://urysoft.pages.dev/apps/covery/)'}});
+   if(!response.ok){failures.push(response.status);return}
    const data=(await response.json()).data;
    if(!Array.isArray(data))return;
    sources++;
@@ -148,9 +152,9 @@ async function refreshCatalog(db){
     const fp=(x.user.handle+'|'+x.title).normalize('NFKC').toLowerCase().trim();
     if(JSON.stringify(slim).length<5000)items.set(x.id,[x.id,fp,JSON.stringify(slim),today])
    }
-  }catch{}
+  }catch(e){failures.push(e instanceof SyntaxError?'format':'connection')}
  }));
- if(!sources)fail('unavailable',503);
+ if(!sources)return {lastRun:state?.lastRun||null,failed:true,failures};
  const rows=[...items.values()];let added=0;
  for(let i=0;i<rows.length;i+=20){
   const block=rows.slice(i,i+20);
@@ -160,7 +164,7 @@ async function refreshCatalog(db){
  }
  const next=(Math.floor(now/day)+1)*day;
  await db.prepare('UPDATE covery_schedule SET due=?,lastRun=?,added=?,checked=?,sources=? WHERE id=1').bind(next,now,added,rows.length,sources).run();
- return {lastRun:now,added,checked:rows.length,sources,next}
+ return {lastRun:now,added,checked:rows.length,sources,next,failures}
 }
 async function controller(request,env,defer){
  const db=env.COMMENTS_DB,op=new URL(request.url).pathname.split('/').pop();
