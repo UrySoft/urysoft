@@ -1,7 +1,7 @@
 name: Covery daily catalogue
 on:
   schedule:
-    - cron: '21 3 * * *'
+    - cron: '21 3,6 * * *'
   workflow_dispatch:
 permissions: {}
 jobs:
@@ -11,4 +11,4 @@ jobs:
     steps:
       - name: Request the daily public metadata refresh
         run: |
-          curl -fsS --max-time 60 -H 'Content-Type: application/json' --data '{}' https://urysoft.pages.dev/api/covery/daily | jq -e '.lastRun or .busy'
+          curl -fsS --max-time 60 -H 'Content-Type: application/json' --data '{}' https://urysoft.pages.dev/api/covery/daily | jq -e '(.lastRun or .busy) and (.failed != true)'

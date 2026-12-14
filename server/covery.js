@@ -20,8 +20,8 @@ const schema=[
  'CREATE TABLE IF NOT EXISTS covery_google (hash TEXT PRIMARY KEY, challenge TEXT NOT NULL UNIQUE, subject TEXT NOT NULL, email TEXT NOT NULL, expires INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS covery_activity (uid TEXT NOT NULL REFERENCES covery_users(id) ON DELETE CASCADE, nonce TEXT NOT NULL, stamp INTEGER NOT NULL, kind TEXT NOT NULL, track TEXT NOT NULL, title TEXT NOT NULL, artist TEXT NOT NULL, PRIMARY KEY(uid,nonce))',
  'CREATE INDEX IF NOT EXISTS covery_recent ON covery_activity(uid,stamp DESC)',
- "UPDATE covery_schedule SET due=0 WHERE id=1 AND lastRun IS NULL AND NOT EXISTS(SELECT 1 FROM covery_catalog_migration WHERE step='fetch2')",
- "INSERT OR IGNORE INTO covery_catalog_migration(step) VALUES('fetch2')"
+ "UPDATE covery_schedule SET due=0 WHERE id=1 AND (lastRun IS NULL OR sources<6) AND NOT EXISTS(SELECT 1 FROM covery_catalog_migration WHERE step='pace3')",
+ "INSERT OR IGNORE INTO covery_catalog_migration(step) VALUES('pace3')"
 
 ];
 const initialized=new WeakSet();
@@ -132,13 +132,18 @@ async function refreshCatalog(db){
  if(!locked)return {busy:true};
  const terms=['cover','tribute to','versión acústica','カバー','metal cover','cover song'];
  const today=new Date(now).toISOString().slice(0,10),items=new Map();
- let sources=0;const failures=[];
- await Promise.all(terms.map(async term=>{
+ let sources=0,retryAt=now+3600000;const failures=[];
+ await Promise.all(terms.map(async (term,i)=>{
+  if(i)await new Promise(resolve=>setTimeout(resolve,i*1600));
   try{
    const u=new URL('https://api.audius.co/v1/tracks/search');
    u.search=new URLSearchParams({query:term,sort_method:'recent',limit:'75'});
    const response=await fetch(u.href,{headers:{Accept:'application/json','User-Agent':'Covery/1.2.0 (+https://urysoft.pages.dev/apps/covery/)'}});
-   if(!response.ok){failures.push(response.status);return}
+   if(!response.ok){
+    const delay=response.headers.get('Retry-After');
+    if(delay)retryAt=Math.max(retryAt,Number.isFinite(+delay)?now+(+delay*1000):Date.parse(delay)||0);
+    failures.push(response.status);return
+   }
    const data=(await response.json()).data;
    if(!Array.isArray(data))return;
    sources++;
@@ -154,7 +159,10 @@ async function refreshCatalog(db){
    }
   }catch(e){failures.push(e instanceof SyntaxError?'format':'connection')}
  }));
- if(!sources)return {lastRun:state?.lastRun||null,failed:true,failures};
+ if(!sources){
+  await db.prepare('UPDATE covery_schedule SET due=? WHERE id=1').bind(retryAt).run();
+  return {lastRun:state?.lastRun||null,failed:true,failures};
+ }
  const rows=[...items.values()];let added=0;
  for(let i=0;i<rows.length;i+=20){
   const block=rows.slice(i,i+20);
@@ -162,7 +170,7 @@ async function refreshCatalog(db){
   const result=await db.prepare(statement).bind(...block.flat()).run();
   added+=(result.meta||result).changes;
  }
- const next=(Math.floor(now/day)+1)*day;
+ const next=sources===terms.length?(Math.floor(now/day)+1)*day:retryAt;
  await db.prepare('UPDATE covery_schedule SET due=?,lastRun=?,added=?,checked=?,sources=? WHERE id=1').bind(next,now,added,rows.length,sources).run();
  return {lastRun:now,added,checked:rows.length,sources,next,failures}
 }
@@ -213,7 +221,7 @@ async function controller(request,env,defer){
  if(op==='daily')return json(await refreshCatalog(db))
  if(op==='feed'){
   const page=await db.prepare('SELECT seq,body FROM covery_feed WHERE seq>? ORDER BY seq LIMIT 75').bind(cursor(b.seq)).all()
-  if(defer)defer(refreshCatalog(db).catch(()=>{}))
+  if(defer&&!b.seq)defer(refreshCatalog(db).catch(()=>{}))
   return json({seq:page.results.at(-1)?.seq||0,items:page.results.map(r=>JSON.parse(r.body))})
  }
  const {user:u,key}=await identify(request,db);
