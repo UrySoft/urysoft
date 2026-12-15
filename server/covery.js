@@ -21,7 +21,9 @@ const schema=[
  'CREATE TABLE IF NOT EXISTS covery_activity (uid TEXT NOT NULL REFERENCES covery_users(id) ON DELETE CASCADE, nonce TEXT NOT NULL, stamp INTEGER NOT NULL, kind TEXT NOT NULL, track TEXT NOT NULL, title TEXT NOT NULL, artist TEXT NOT NULL, PRIMARY KEY(uid,nonce))',
  'CREATE INDEX IF NOT EXISTS covery_recent ON covery_activity(uid,stamp DESC)',
  "UPDATE covery_schedule SET due=0 WHERE id=1 AND (lastRun IS NULL OR sources<6) AND NOT EXISTS(SELECT 1 FROM covery_catalog_migration WHERE step='pace3')",
- "INSERT OR IGNORE INTO covery_catalog_migration(step) VALUES('pace3')"
+ "INSERT OR IGNORE INTO covery_catalog_migration(step) VALUES('pace3')",
+ "UPDATE covery_schedule SET due=0 WHERE id=1 AND NOT EXISTS(SELECT 1 FROM covery_catalog_migration WHERE step='catalog-breadth1')",
+ "INSERT OR IGNORE INTO covery_catalog_migration(step) VALUES('catalog-breadth1')"
 
 ];
 const initialized=new WeakSet();
@@ -130,15 +132,19 @@ async function refreshCatalog(db){
  if(state?.due>now)return {next:state.due,lastRun:state.lastRun};
  const locked=await db.prepare('INSERT INTO covery_schedule(id,due) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET due=excluded.due WHERE due<=? RETURNING id').bind(now+3600000,now).first();
  if(!locked)return {busy:true};
- const terms=['cover','tribute to','versión acústica','カバー','metal cover','cover song'];
+ const core=['cover','tribute to','versión acústica','カバー','metal cover','cover song'];
+ // Broader first pass, then cycle through styles and older pages without a full-catalog crawl.
+ const extra=['acoustic cover','piano cover','guitar cover','cover en español','rock cover','jazz cover','soul cover','cover acústico','vocal cover','instrumental cover','кавер','커버'];
+ const dayIndex=Math.floor(now/day),group=Math.floor(dayIndex%3);
+ const terms=[...core.map(query=>({query,offset:0})),...extra.slice(group*4,group*4+4).map((query,i)=>({query,offset:i===3?75*(Math.floor(dayIndex/3)%3):0}))];
  const today=new Date(now).toISOString().slice(0,10),items=new Map();
  let sources=0,retryAt=now+3600000;const failures=[];
- await Promise.all(terms.map(async (term,i)=>{
-  if(i)await new Promise(resolve=>setTimeout(resolve,i*1600));
+ await Promise.all(terms.map(async ({query,offset},i)=>{
+  if(i)await new Promise(resolve=>setTimeout(resolve,i*1350));
   try{
    const u=new URL('https://api.audius.co/v1/tracks/search');
-   u.search=new URLSearchParams({query:term,sort_method:'recent',limit:'75'});
-   const response=await fetch(u.href,{headers:{Accept:'application/json','User-Agent':'Covery/1.2.0 (+https://urysoft.pages.dev/apps/covery/)'}});
+   u.search=new URLSearchParams({query,sort_method:'recent',limit:'75',offset:String(offset)});
+   const response=await fetch(u.href,{signal:AbortSignal.timeout(12000),headers:{Accept:'application/json','User-Agent':'Covery/1.2.0 (+https://urysoft.pages.dev/apps/covery/)'}});
    if(!response.ok){
     const delay=response.headers.get('Retry-After');
     if(delay)retryAt=Math.max(retryAt,Number.isFinite(+delay)?now+(+delay*1000):Date.parse(delay)||0);
@@ -150,8 +156,10 @@ async function refreshCatalog(db){
    for(const x of data.slice(0,75)){
     if(!x||!track(x.id)||!x.is_available||!x.is_streamable||x.is_stream_gated!==false||x.is_delete||x.is_unlisted||!x.access?.stream||!x.user?.handle||!x.user.name||!Number.isFinite(x.duration)||x.duration<75||x.duration>900)continue;
     if(typeof x.title!=='string'||x.title.length<6||!/^\/(?!\/)/.test(x.permalink||'')||!/^\d{4}-\d\d-\d\d/.test(x.release_date||x.created_at||''))continue;
-    if(!x.cover_original_artist&&!/\b(?:covers?|tribute to|tributo a|versi[oó]n ac[uú]stica)\b/i.test(x.title))continue;
-    if(/karaoke|tutorial|official video|backing track|under cover|cover art/i.test(x.title))continue;
+    if(!x.cover_original_artist&&!/(?:^|[^\p{L}\p{N}])(?:covers?|tribute to|tributo a|кавер|rendition|versi[oó]n ac[uú]stica)(?:$|[^\p{L}\p{N}])|カバー|커버/iu.test(x.title))continue;
+    if(/karaoke|tutorial|official (?:music )?video|backing track|under cover|cover (?:art|image|photo|letter|story)|\b(?:ai cover|remix|mashup|skit|podcast|lesson|lyrics|lyric video|type beat|sped up|nightcore)\b/i.test(x.title)||/^(?:Podcasts|Audiobooks|Spoken Word|Comedy)$/i.test(x.genre||''))continue;
+    const date=String(x.release_date||x.created_at).slice(0,10);
+    if(date>today)continue;
     const slim={user:{name:x.user.name,handle:x.user.handle},access:{stream:true}};
     for(const k of ['id','title','duration','permalink','genre','release_date','created_at','license','is_available','is_streamable','is_stream_gated','cover_original_artist','cover_original_song_title'])slim[k]=x[k];
     const fp=(x.user.handle+'|'+x.title).normalize('NFKC').toLowerCase().trim();

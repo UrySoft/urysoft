@@ -59,12 +59,30 @@ await call('suggest',proposal,a.token);
 await review({key:2,decision:'rejected'});
 assert.equal((await call('reviews',{seq:0},b.token)).rows.length,1);
 const cachedFetch=globalThis.fetch;
-globalThis.fetch=async()=>Response.json({data:[{id:'ab123',title:'Example Cover',is_available:true,is_streamable:true,is_stream_gated:false,duration:200,user:{handle:'artist',name:'Artist'},permalink:'/artist/example',created_at:'2026-01-03',access:{stream:true}}]});
-assert.equal((await call('daily')).added,1);
+const cover={id:'ab123',title:'Example Cover',is_available:true,is_streamable:true,is_stream_gated:false,duration:200,user:{handle:'artist',name:'Artist'},permalink:'/artist/example',created_at:'2026-01-03',access:{stream:true}};
+const queries=[];
+globalThis.fetch=async url=>{
+ const u=new URL(url);assert.equal(u.origin,'https://api.audius.co');queries.push(u.searchParams.get('query'));
+ return Response.json({data:[
+  cover,cover,{...cover,id:'ab124',title:'Example カバー'},
+  {...cover,id:'ab125',title:'Example AI cover'},
+  {...cover,id:'ab126',title:'Example Skit Cover'},
+  {...cover,id:'ab127',title:'Example Cover Lyrics'},
+  {...cover,id:'ab128',title:'Another Cover',is_stream_gated:true},
+  {...cover,id:'ab129',title:'Future Cover',created_at:'2099-01-01'},
+  {...cover,id:'ab130',title:'Private Cover',is_unlisted:true},
+ ]});
+};
+const collection=await call('daily');
+assert.equal(collection.added,2);
+assert.equal(collection.sources,10);
+assert.equal(new Set(queries).size,10);
+assert.ok(queries.includes('カバー'));
 assert.ok((await call('daily')).next>Date.now());
-assert.equal((await call('feed')).items.length,1);
-assert.equal((await call('feed',{seq:1})).items.length,0);
-assert.equal((await review({})).health.added,1);
+const feed=await call('feed');
+assert.deepEqual(feed.items.map(t=>t.id).sort(),['ab123','ab124']);
+assert.equal((await call('feed',{seq:feed.seq})).items.length,0);
+assert.equal((await review({})).health.added,2);
 globalThis.fetch=cachedFetch;
 console.log('PASS suggestion to Bureau, independent account, single approval, rejection, delta, daily catalogue and permissions')
 assert.equal((await call('admin/covery',{},owner)).total,2);
