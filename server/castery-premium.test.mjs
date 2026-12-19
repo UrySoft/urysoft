@@ -10,7 +10,7 @@ assert.equal(paid({...sub,status:'CANCELLED'},'P-TEST',binding,now).state,'premi
 for(const [id,b,t] of [['wrong',binding,now],['P-TEST','wrong',now],['P-TEST',binding,now+366*86400000]])assert.equal(paid(sub,id,b,t).state,'free');
 const env={CASTERY_PAYPAL_ENABLED:'yes',CASTERY_PAYPAL_PLAN:'P-TEST',CASTERY_PAYPAL_CLIENT:'test',CASTERY_PAYPAL_SECRET:'test'};
 const params={id:'I-TEST001',key};
-const post=(action,body,env,fetcher)=>handle({request:new Request('https://example.invalid/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),params:{action},env},fetcher,now);
+const post=(action,body,env,fetcher)=>handle({request:new Request('https://urysoft.pages.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),params:{action},env},fetcher,now);
 const mock=async(url,opts)=>{
  if(url.endsWith('/token'))return Response.json({access_token:'test'});
  if(url.includes('/plans/'))return Response.json(plan);
@@ -33,3 +33,40 @@ assert.equal(evaluatePurchase({...purchase,testPurchase:{}},key,now).state,'test
 assert.equal(evaluatePurchase({...purchase,subscriptionState:'SUBSCRIPTION_STATE_PENDING'},key,now).state,'pending_payment');
 assert.equal(evaluatePurchase({...purchase,lineItems:[]},key,now).state,'free');
 console.log('PASS annual plan, payment verification, cancellation, refunds, expiry, owner, test and pending purchases, disabled checkout');
+const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const google={type:'service_account',client_email:'example@example.invalid',private_key_id:'test',private_key:Buffer.from(await crypto.subtle.exportKey('pkcs8',pair.privateKey)).toString('base64')};
+const gEnv={CASTERY_PLAY_ENABLED:'yes',CASTERY_PLAY_SERVICE_ACCOUNT:JSON.stringify(google)};
+let ack=0;
+const gMock=async(url,o)=>{
+ if(url.includes('oauth2.googleapis.com'))return Response.json({access_token:'test',expires_in:3600});
+ if(url.endsWith(':acknowledge')){ack++;return new Response(null,{status:204});}
+ assert(url.includes('com.urysoft.relay/purchases/subscriptionsv2/tokens/'));
+ return Response.json(purchase);
+};
+const playData={account:key,token:'example-purchase-token'};
+assert.equal((await (await post('ready',{}, {},gMock)).json()).play,false);
+assert.equal((await (await post('ready',{},gEnv,gMock)).json()).play,true);
+assert.equal((await (await post('play',playData,gEnv,gMock)).json()).state,'premium');
+assert.equal(ack,1);
+assert.equal((await (await post('play',{...playData,account:crypto.randomUUID()},gEnv,gMock)).json()).state,'free');
+assert.equal(ack,1);
+console.log('PASS simulated Google Play authorization, lookup, account binding and acknowledgement');
+let saved,number=0,product,offer;
+const db={prepare(sql){return {bind(...args){this.args=args;return this},async first(){return saved},async run(){if(sql.startsWith('INSERT'))saved??={plan_id:this.args[1]}}}}};
+const live={STORAGEY_LIVE_DB:db,STORAGEY_LIVE_PAYMENTS:'enabled',STORAGEY_LIVE_SELLER_READY:'yes',STORAGEY_LIVE_PAYPAL_CLIENT_ID:'test',STORAGEY_LIVE_PAYPAL_CLIENT_SECRET:'test'};
+const serve=async(url,o)=>{
+ assert.equal(o.redirect,'manual');
+ if(url.includes('/catalogs/products')){if(o.body)product=JSON.parse(o.body);return product?Response.json(product):new Response(null,{status:404})}
+ if(url.includes('/plans?'))return Response.json({plans:[]});
+ if(url.endsWith('/plans')){number++;offer={...JSON.parse(o.body),id:'P-TEST123456'};return Response.json(offer)}
+ if(url.includes('/plans/'))return Response.json(offer);
+ if(url.endsWith('/subscriptions')){assert.equal(JSON.parse(o.body).plan_id,offer.id);return Response.json({id:params.id,links:[{rel:'approve',href:'https://www.paypal.com/test'}]})}
+ if(url.endsWith('/'+params.id))return Response.json({...sub,plan_id:offer.id,status:'APPROVAL_PENDING'});
+ return mock(url,o);
+};
+for(let i=0;i<2;i++)assert.equal((await post('subscribe',params,live,serve)).status,200);
+assert.equal(number,1);
+assert.equal((await (await post('paypal',params,live,serve)).json()).state,'pending');
+assert.equal((await post('subscribe',params,{...live,CASTERY_PAYPAL_ENABLED:'no'},serve)).status,503);
+offer.product_id='wrong';assert.equal((await post('subscribe',params,live,serve)).status,503);
+console.log('PASS dedicated catalog, reuse, pending, disabled, wrong product');

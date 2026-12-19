@@ -1,3 +1,4 @@
+import {liveFlag} from './live-flag.js';
 const defaultProduct = 'premium';
 const plan = 'annual';
 const oauthUrl = 'https://oauth2.googleapis.com/token';
@@ -64,7 +65,7 @@ function serviceAccount(raw) {
 const paypal='https://api-m.paypal.com';
 const site='https://urysoft.pages.dev/apps/castery/';
 const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(s);
-const validPrice=p=>p?.currency_code==='EUR'&&p.value==='6.00';
+const validPrice=p=>p?.currency_code==='EUR'&&/^6(?:\.0{1,2})?$/.test(p.value);
 const approval=data=>data.links?.find(l=>l.rel==='approve'&&l.href.startsWith('https://www.paypal.com/'))?.href;
 export function planOK(data){
  const c=data.billing_cycles;
@@ -83,19 +84,66 @@ export function paid(data,planId,binding,now){
  if(!(start.getTime()<=now&&end.getTime()>now))return {state:'free'};
  return {state:'premium',expires:end.getTime()};
 }
-async function paypalCall(env,data,create,now,fetcher){
- const planId=env.CASTERY_PAYPAL_PLAN;
- if(!uuid(data.key)||(!create&&!/^I-[A-Z0-9]{6,30}$/.test(data.id)))return response({error:'invalid'},400);
- if(!planId||!env.CASTERY_PAYPAL_CLIENT||!env.CASTERY_PAYPAL_SECRET||env.CASTERY_PAYPAL_ENABLED!=='yes')return response({error:'offline'},503);
- const binding=await hash('castery:'+data.key);
- const auth=await fetcher(paypal+'/v1/oauth2/token',{method:'POST',redirect:'error',headers:{Authorization:'Basic '+btoa(env.CASTERY_PAYPAL_CLIENT+':'+env.CASTERY_PAYPAL_SECRET),'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=client_credentials'});
- if(!auth.ok)throw Error();
- const headers={Authorization:'Bearer '+(await auth.json()).access_token,'Content-Type':'application/json'};
- const call=async(path,opts={})=>{const r=await fetcher(paypal+'/v1/billing/'+path,{headers,redirect:'error',...opts});if(!r.ok)throw Error();return r.json()};
+const product='URYSOFT-CASTERY-PREMIUM';
+const title='Castery Premium';
+async function resolveAnnual(db,api,create){
+ const read=()=>db.prepare("SELECT plan_id FROM castery_catalog WHERE product_id=?").bind(product).first();
+ if(create)await db.prepare("CREATE TABLE IF NOT EXISTS castery_catalog (product_id TEXT PRIMARY KEY, plan_id TEXT NOT NULL)").run();
+ let id=(await read())?.plan_id;
+ if(!id&&create){
+  let item;
+  try{item=await api('catalogs/products/'+product)}
+  catch(e){
+   if(e.status!==404)throw e;
+   await api('catalogs/products',{id:product,name:title,type:'SERVICE',category:'SOFTWARE',description:'Calidad original compatible y marca opcional en Castery.',home_url:site},'castery-product-v1');
+   item=await api('catalogs/products/'+product);
+  }
+  if(item.id!==product||item.name!==title||item.type!=='SERVICE')throw Error('product');
+  const list=await api('billing/plans?product_id='+product+'&page_size=20&total_required=true');
+  if(!Array.isArray(list.plans)||list.plans.length>1||Number(list.total_pages)>1)throw Error('catalog');
+  id=list.plans[0]?.id;
+  if(!list.plans.length)id=(await api('billing/plans',{
+   product_id:product,name:title+' · 6 EUR al año',status:'ACTIVE',
+   billing_cycles:[{frequency:{interval_unit:'YEAR',interval_count:1},tenure_type:'REGULAR',sequence:1,total_cycles:0,pricing_scheme:{fixed_price:{value:'6.00',currency_code:'EUR'}}}],
+   payment_preferences:{auto_bill_outstanding:false,payment_failure_threshold:1}
+  },'castery-annual-6-eur-v1')).id;
+ }
+ if(!/^P-[A-Z0-9]{8,40}$/.test(id))throw Error('plan');
  if(create){
-  if(!planOK(await call('plans/'+encodeURIComponent(planId))))throw Error();
+  const full=await api('billing/plans/'+id);
+  if(!planOK(full)||full.id!==id||full.product_id!==product||full.quantity_supported||full.payment_preferences?.auto_bill_outstanding)throw Error('offer');
+  await db.prepare("INSERT OR IGNORE INTO castery_catalog(product_id,plan_id) VALUES(?,?)").bind(product,id).run();
+  if((await read())?.plan_id!==id)throw Error('conflict');
+ }
+ return id;
+}
+async function paypalCall(env,data,create,now,fetcher){
+
+ if(!uuid(data.key)||(!create&&!/^I-[A-Z0-9]{6,30}$/.test(data.id)))return response({error:'invalid'},400);
+ const shared=!env.CASTERY_PAYPAL_PLAN;
+ const db=env.CASTERY_LIVE_DB||env.STORAGEY_LIVE_DB;
+ const enabled=shared?env.STORAGEY_LIVE_PAYMENTS==='enabled'&&liveFlag(env,'STORAGEY','SELLER_READY')&&db?.prepare&&
+    (env.CASTERY_PAYPAL_ENABLED===undefined||env.CASTERY_PAYPAL_ENABLED==='yes'):env.CASTERY_PAYPAL_ENABLED==='yes';
+ const client=shared?env.STORAGEY_LIVE_PAYPAL_CLIENT_ID:env.CASTERY_PAYPAL_CLIENT;
+ const secret=shared?env.STORAGEY_LIVE_PAYPAL_CLIENT_SECRET:env.CASTERY_PAYPAL_SECRET;
+ if(!enabled||!client||!secret)return response({error:'offline'},503);
+ const binding=await hash('castery:'+data.key);
+ const auth=await fetcher(paypal+'/v1/oauth2/token',{method:'POST',redirect:'manual',headers:{Authorization:'Basic '+btoa(client+':'+secret),'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=client_credentials'});
+ if(!auth.ok)throw Error();
+ const token=(await auth.json()).access_token;
+ if(!token)throw Error();
+ const headers={Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'};
+ const api=async(path,body,requestId)=>{
+  const r=await fetcher(paypal+'/v1/'+path,{headers:requestId?{...headers,'PayPal-Request-Id':requestId}:headers,redirect:'manual',...(body?{method:'POST',body:JSON.stringify(body)}:{})});
+  if(!r.ok)throw Object.assign(Error(),{status:r.status});
+  return r.json();
+ };
+ const planId=shared?await resolveAnnual(db,api,create):env.CASTERY_PAYPAL_PLAN;
+ const call=(path,opts)=>api('billing/'+path,opts&&JSON.parse(opts.body),opts&&data.key);
+ if(create){
+  if(!shared&&!planOK(await call('plans/'+encodeURIComponent(planId))))throw Error();
   const sub=await call('subscriptions',{method:'POST',headers:{...headers,'PayPal-Request-Id':data.key},body:JSON.stringify({plan_id:planId,custom_id:binding,application_context:{brand_name:'UrySoft',shipping_preference:'NO_SHIPPING',user_action:'SUBSCRIBE_NOW',return_url:site+'ok/',cancel_url:site+'cancel/'}})});
-  if(!approval(sub))throw Error();
+  if(!/^I-[A-Z0-9]{6,30}$/.test(sub.id)||!approval(sub))throw Error();
   return response({id:sub.id,approve:approval(sub)});
  }
  const sub=await call('subscriptions/'+data.id);
@@ -113,7 +161,10 @@ export async function handle({request,env,params},fetcher=fetch,now=Date.now()){
  try{
   const raw=await request.text();if(raw.length>6500)return response({error:'size'},413);
   const data=JSON.parse(raw),action=params.action;
-  if(action==='subscribe'||action==='paypal')return await paypalCall(env,data,action==='subscribe',now,fetcher);
+  if(action==='subscribe'||action==='paypal'){
+   if(new URL(request.url).origin!=='https://urysoft.pages.dev')return response({error:'origin'},403);
+   return await paypalCall(env,data,action==='subscribe',now,fetcher);
+  }
   const google=serviceAccount(env.CASTERY_PLAY_SERVICE_ACCOUNT||env.GOOGLE_PLAY_SERVICE_ACCOUNT);
   const ready=!!google&&env.CASTERY_PLAY_ENABLED==='yes';
   if(action==='ready')return response({play:ready});
