@@ -1,0 +1,17 @@
+{
+  "app": "castery",
+  "packageName": "com.urysoft.relay",
+  "status": "published",
+  "versionCode": 28,
+  "versionName": "1.1.1",
+  "playVersionCode": 0,
+  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.1.1.apk",
+  "notes": {
+    "es": "Controla Chromecast desde el móvil. Envío gratuito hasta 1080p con marca. Calidad original y marca opcional con Premium. Mejoras en la consulta de escenas.",
+    "ca": "Controla Chromecast des del mòbil. Enviament gratuït fins a 1080p amb marca. Qualitat original i marca opcional amb Premium. Millores en la consulta d’escenes.",
+    "en": "Control Chromecast from your phone. Cast up to 1080p with branding for free. Premium adds original quality and optional branding. Improved scene questions."
+  },
+  "size": 40029943,
+  "sha256": "6a953bc2e1ed323e5c7d7c80d4b1769a8ff26189c3c2f00033e77dfe57b2a860",
+  "chunkSize": 4194304
+}
