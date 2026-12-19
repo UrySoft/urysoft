@@ -1,0 +1,5 @@
+.urysoft-feature-guide { max-inline-size: 72rem; margin: clamp(2rem, 5vw, 4rem) auto; padding: clamp(1.15rem, 3vw, 2rem); box-sizing: border-box; border: 1px solid currentColor; border-radius: 1rem; text-align: start; }
+.urysoft-feature-guide h2 { margin: 0 0 .85rem; text-wrap: balance; }
+.urysoft-feature-guide p { max-inline-size: 76ch; margin: .65rem 0 0; line-height: 1.65; }
+.urysoft-feature-guide > article { display: none; }
+html:lang(es) .urysoft-feature-guide > [lang=es], html:lang(ca) .urysoft-feature-guide > [lang=ca], html:lang(en) .urysoft-feature-guide > [lang=en] { display: block; }
