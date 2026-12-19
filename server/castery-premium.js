@@ -44,7 +44,7 @@ async function accessToken(serviceAccount, now, fetcher) {
   const packageToSign = encodeJson({ alg: 'RS256', typ: 'JWT', kid: serviceAccount.private_key_id }) + '.' + encodeJson(claims);
   const signature = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, encoder.encode(packageToSign));
   const result = await fetcher(oauthUrl, {
-    method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    method: 'POST', redirect:'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: packageToSign + '.' + b64(signature) }),
   });
   if (!result.ok) throw new Error('Google token unavailable');
@@ -173,7 +173,7 @@ export async function handle({request,env,params},fetcher=fetch,now=Date.now()){
   const headers={Authorization:'Bearer '+await accessToken(google,now,fetcher)};
   const base=publisher+'com.urysoft.relay/purchases/',token=encodeURIComponent(data.token);
   const lookup=async()=>{
-   const r=await fetcher(base+'subscriptionsv2/tokens/'+token,{headers,redirect:'error'});
+   const r=await fetcher(base+'subscriptionsv2/tokens/'+token,{headers,redirect:'manual'});
    if([404,410].includes(r.status))return {state:'free'};
    if(!r.ok)throw Error();
    return evaluatePurchase(await r.json(),data.account,now,env.CASTERY_PLAY_TEST==='yes');
@@ -182,7 +182,7 @@ export async function handle({request,env,params},fetcher=fetch,now=Date.now()){
   if(state.state==='pending_payment')return response({state:'pending'});
   if(state.state!=='premium')return response({state:'free'});
   if(state.needsAcknowledgement){
-   const ack=await fetcher(base+'subscriptions/premium/tokens/'+token+':acknowledge',{method:'POST',headers:{...headers,'Content-Type':'application/json'},redirect:'error',body:'{}'});
+   const ack=await fetcher(base+'subscriptions/premium/tokens/'+token+':acknowledge',{method:'POST',headers:{...headers,'Content-Type':'application/json'},redirect:'manual',body:'{}'});
    if(!ack.ok){state=await lookup();if(state.state!=='premium'||state.needsAcknowledgement)throw Error();}
   }
   return response({state:'premium',expires:state.expires});
