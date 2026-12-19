@@ -1,3 +1,20 @@
+const captions29={
+ es:['Leer el cómic','Ver capturas','El pez que salió de la tele','«Milo, si te acercas más, me pierdo la película».','«A ver si así cabemos los dos».','Ahora sí. El océano entero en el salón.','Un momento… ¿Eso es un pez?','¡Mío!','«Toma, este sí lo puedes pescar».','En tu móvil','Reproducción y búfer','Sinopsis y reparto','Pantalla y encuadre','Subtítulos y Whisper','Perfiles de sonido','Ecualizador de diez bandas','Volumen por canal','Versión gratuita y Premium','Anterior','Siguiente','Una chica y su gato miran el móvil.','Ella toca el botón de Chromecast.','La película submarina aparece en el televisor.','Un pez se refleja en los ojos del gato.','Milo salta hacia la pantalla.','El gato abraza un pez de peluche.'],
+ ca:['Llegeix el còmic','Veure captures','El peix que va sortir de la tele','«Milo, si t’hi acostes més, em perdo la pel·lícula».','«A veure si així hi cabem tots dos».','Ara sí. Tot l’oceà al menjador.','Un moment… Això és un peix?','Meu!','«Té, aquest sí que el pots pescar».','Al teu mòbil','Reproducció i memòria intermèdia','Sinopsi i repartiment','Pantalla i enquadrament','Subtítols i Whisper','Perfils de so','Equalitzador de deu bandes','Volum per canal','Versió gratuïta i Premium','Anterior','Següent','Una noia i el seu gat miren el mòbil.','Ella toca el botó de Chromecast.','La pel·lícula submarina apareix al televisor.','Un peix es reflecteix als ulls del gat.','En Milo salta cap a la pantalla.','El gat abraça un peix de peluix.'],
+ en:['Read the comic','Screenshots','The fish that got away','“Milo, all I can see is your ears.”','“Let’s make room for two.”','That’s better. An ocean in the living room.','Wait… Is that a fish?','Mine!','“Here, you can catch this one.”','On your phone','Playback and buffer','Synopsis and cast','Screen and framing','Subtitles and Whisper','Sound profiles','Ten-band equalizer','Channel levels','Free and Premium options','Previous','Next','A woman and her cat watch a movie on a phone.','She taps the Chromecast button.','The underwater movie appears on the television.','A fish is reflected in the cat’s eyes.','Milo leaps towards the screen.','The cat hugs a plush fish.']
+};
+const track29=document.querySelector('#gallery .screens');
+function gallery29(lang){
+ const rows=captions29[lang];
+ document.querySelector('[data-back]').textContent=texts[lang][0];
+ document.querySelectorAll('[data-label]').forEach(e=>e.textContent=rows[+e.dataset.label]);
+ document.querySelectorAll('[data-desc]').forEach(e=>e.setAttribute('aria-label',rows[20+Number(e.dataset.desc)]));
+ ['prev29','next29'].forEach((id,i)=>{
+  const btn=document.getElementById(id);
+  btn.setAttribute('aria-label',rows[i+18]);
+  btn.onclick=()=>track29.scrollBy({left:(i?1:-1)*(track29.children[1].offsetLeft-track29.children[0].offsetLeft),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ });
+}
 const texts={
 es:['Todas las apps','En construcción','Tu cine, en la pantalla grande.','Elige una película en Android y envíala a Chromecast. Tu móvil se convierte en el mando.','Del móvil o Drive','Abre vídeos locales o de Google Drive. Sigue el búfer y consulta la calidad de origen y de envío.','A tu gusto','Cambia de pista de audio, ajusta los subtítulos o busca una escena con la vista previa.','Pregunta por una escena','Conecta ChatGPT para preguntar por la escena que estás viendo. Revisa el contexto antes de enviarlo.','Elige cómo verla','Gratis','Envía hasta Full HD con la marca de UrySoft siempre visible. Los vídeos de mayor resolución se convierten cuando el móvil es compatible.','0,50 € al mes','6 € al año en un único cobro. Renovación anual automática hasta que canceles.','Activa la calidad original, incluido 4K y HDR en equipos compatibles. Tú decides si se muestra la marca.','Próximamente en Android. Precio previsto para España. La compatibilidad depende del archivo, el móvil y Chromecast. Los servicios externos pueden tener un coste adicional.','Cambiar tema'],
 ca:['Totes les aplicacions','En construcció','El teu cinema, a la pantalla gran.','Tria una pel·lícula a Android i envia-la a Chromecast. El mòbil es converteix en el comandament.','Del mòbil o Drive','Obre vídeos locals o de Google Drive. Segueix la memòria intermèdia i consulta la qualitat d’origen i d’enviament.','Al teu gust','Canvia la pista d’àudio, ajusta els subtítols o cerca una escena amb la vista prèvia.','Pregunta per una escena','Connecta ChatGPT per preguntar per l’escena que estàs veient. Revisa el context abans d’enviar-lo.','Tria com la vols veure','Gratis','Envia fins a Full HD amb la marca d’UrySoft sempre visible. Els vídeos de més resolució es converteixen si el mòbil és compatible.','0,50 € al mes','6 € l’any en un únic cobrament. Renovació anual automàtica fins que cancel·lis la subscripció.','Activa la qualitat original, inclosos 4K i HDR en equips compatibles. Tu decideixes si es mostra la marca.','Aviat a Android. Preu previst per a Espanya. La compatibilitat depèn del fitxer, el mòbil i Chromecast. Els serveis externs poden tenir un cost addicional.','Canvia el tema'],
@@ -7,6 +24,7 @@ function renderPage(l){
  const lang=Object.hasOwn(texts,l)?l:'en',t=texts[lang];langBox.value=document.documentElement.lang=lang;
  document.querySelector('[data-copy=apps]').textContent=t[0];
  'state tagline intro first source second sound third ai plans free basic price annual paid note'.split(' ').forEach((id,i)=>document.getElementById(id).textContent=t[i+1]);
+ gallery29(lang);
  themeBox.setAttribute('aria-label',t[17]);
 }
 function paint(mode){document.documentElement.dataset.theme=mode;themeBox.textContent=mode==='light'?'☾':'☀'}
