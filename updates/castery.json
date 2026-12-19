@@ -2,16 +2,16 @@
   "app": "castery",
   "packageName": "com.urysoft.relay",
   "status": "published",
-  "versionCode": 28,
-  "versionName": "1.1.1",
+  "versionCode": 40,
+  "versionName": "1.2.7",
   "playVersionCode": 0,
-  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.1.1.apk",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.2.7.apk",
   "notes": {
-    "es": "Controla Chromecast desde el móvil. Envío gratuito hasta 1080p con marca. Calidad original y marca opcional con Premium. Mejoras en la consulta de escenas.",
-    "ca": "Controla Chromecast des del mòbil. Enviament gratuït fins a 1080p amb marca. Qualitat original i marca opcional amb Premium. Millores en la consulta d’escenes.",
-    "en": "Control Chromecast from your phone. Cast up to 1080p with branding for free. Premium adds original quality and optional branding. Improved scene questions."
+    "es": "Castery Flix organiza películas y series. Inicio en la biblioteca con ChatGPT configurado, revisión de carátulas y traducción de fichas con opción de ver el original.",
+    "ca": "Castery Flix organitza pel·lícules i sèries. Inici a la biblioteca amb ChatGPT configurat, revisió de caràtules i traducció de fitxes amb opció de veure l’original.",
+    "en": "Castery Flix organizes movies and series. Start in your library with ChatGPT configured, review poster matches and switch between translated and original descriptions."
   },
-  "size": 40029943,
-  "sha256": "6a953bc2e1ed323e5c7d7c80d4b1769a8ff26189c3c2f00033e77dfe57b2a860",
+  "size": 41283949,
+  "sha256": "e82887e74b623b71b415ce956eea768a26d3a81c68326da2ecda27438eea833a",
   "chunkSize": 4194304
 }
