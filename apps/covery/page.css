@@ -184,3 +184,6 @@ html[data-theme] :is(#backShot,#nextShot,#toggle-guide):is(:hover,:active){backg
   .stage .product-identity{justify-content:flex-start}
   .stage .product-identity>div,.stage .product-identity h1.product-name{text-align:left}
 }
+
+.stage a.primary.play-store-badge,.encore a.primary.play-store-badge{width:192px;max-width:100%;height:auto;min-height:0;flex:0 1 192px;padding:0;border-radius:0;background-color:transparent}
+.stage a.primary.play-store-badge:hover,.encore a.primary.play-store-badge:hover{background-color:transparent;filter:brightness(1.15)}
