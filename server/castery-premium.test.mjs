@@ -70,3 +70,33 @@ assert.equal((await (await post('paypal',params,live,serve)).json()).state,'pend
 assert.equal((await post('subscribe',params,{...live,CASTERY_PAYPAL_ENABLED:'no'},serve)).status,503);
 offer.product_id='wrong';assert.equal((await post('subscribe',params,live,serve)).status,503);
 console.log('PASS dedicated catalog, reuse, pending, disabled, wrong product');
+
+import {DatabaseSync} from 'node:sqlite';
+const database=new DatabaseSync(':memory:');
+const testEnv={...env,CASTERY_LIVE_DB:{prepare(sql){const stmt=database.prepare(sql);return {bind(...args){return {first:()=>stmt.get(...args),run:()=>stmt.run(...args)}},run:()=>stmt.run()}}}};
+const recovered={id:params.id,key:crypto.randomUUID(),date:'2026-12-18',email:'User@example.org'};
+let refunded=false;
+const fake=async(url,o)=>{
+ if(url.includes('/subscriptions/')){
+  assert(!o.method||o.method==='GET');
+  if(url.includes('/transactions?'))return refunded?Response.json({transactions:[]}):mock(url,o);
+  return Response.json({...sub,id:params.id,subscriber:{email_address:'user@example.org'}});
+ }
+ assert(url.endsWith('/oauth2/token'));return mock(url,o);
+};
+const check=async (action,data)=> (await (await post(action,data,testEnv,fake)).json()).state;
+assert.equal(await check('recover',{...recovered,date:'2025-01-01'}),'free');
+assert.equal(await check('recover',{...recovered,email:'another@example.org'}),'free');
+refunded=true;
+assert.equal(await check('recover',recovered),'free');
+refunded=false;
+assert.equal(await check('recover',recovered),'premium');
+const restart={id:params.id,key:recovered.key};
+assert.equal(await check('paypal',restart),'premium');
+assert.equal(await check('paypal',params),'premium');
+assert.equal(await check('paypal',{...params,key:crypto.randomUUID()}),'free');
+refunded=true;
+assert.equal(await check('paypal',restart),'free');
+for(let i=0;i<2;i++)await check('recover',recovered);
+assert.equal((await post('recover',recovered,testEnv,fake)).status,429);
+console.log('PASS PayPal restore, wrong email/date, missing payment, no billing, restart, original key, unknown key, refund, rate limit');

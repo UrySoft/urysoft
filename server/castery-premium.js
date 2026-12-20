@@ -117,7 +117,7 @@ async function resolveAnnual(db,api,create){
  }
  return id;
 }
-async function paypalCall(env,data,create,now,fetcher){
+async function paypalCall(env,data,create,now,fetcher,recover=false,ip=""){
 
  if(!uuid(data.key)||(!create&&!/^I-[A-Z0-9]{6,30}$/.test(data.id)))return response({error:'invalid'},400);
  const shared=!env.CASTERY_PAYPAL_PLAN;
@@ -127,6 +127,18 @@ async function paypalCall(env,data,create,now,fetcher){
  const client=shared?env.STORAGEY_LIVE_PAYPAL_CLIENT_ID:env.CASTERY_PAYPAL_CLIENT;
  const secret=shared?env.STORAGEY_LIVE_PAYPAL_CLIENT_SECRET:env.CASTERY_PAYPAL_SECRET;
  if(!enabled||!client||!secret)return response({error:'offline'},503);
+ if(recover){
+  if(!db?.prepare)return response({error:'offline'},503);
+  if(typeof data.email!=='string'||data.email.length>254||!/^\S+@\S+\.\S+$/.test(data.email)||typeof data.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data.date))return response({error:'invalid'},400);
+  await db.prepare("CREATE TABLE IF NOT EXISTS castery_limits (bucket TEXT PRIMARY KEY, attempts INTEGER, expiry INTEGER)").run();
+  const window=Math.floor(now/3600000);
+  for(const [name,max] of [['ip:'+ip,24],['sub:'+data.id,6]]){
+   const bucket=await hash('recover:'+window+':'+name);
+   const row=await db.prepare("INSERT INTO castery_limits(bucket,attempts,expiry) VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1 RETURNING attempts").bind(bucket,now+7200000).first();
+   if(!row||row.attempts>max)return response({error:'limit'},429);
+  }
+  await db.prepare("DELETE FROM castery_limits WHERE expiry < ?").bind(now).run();
+ }
  const binding=await hash('castery:'+data.key);
  const auth=await fetcher(paypal+'/v1/oauth2/token',{method:'POST',redirect:'manual',headers:{Authorization:'Basic '+btoa(client+':'+secret),'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=client_credentials'});
  if(!auth.ok)throw Error();
@@ -146,13 +158,33 @@ async function paypalCall(env,data,create,now,fetcher){
   if(!/^I-[A-Z0-9]{6,30}$/.test(sub.id)||!approval(sub))throw Error();
   return response({id:sub.id,approve:approval(sub)});
  }
- const sub=await call('subscriptions/'+data.id);
- const entitlement=paid(sub,planId,binding,now);
+ let sub;
+ try{sub=await call('subscriptions/'+data.id)}catch(e){if(recover&&e.status===404)return response({state:'free'});throw e}
+ let owner=binding;
+ if(recover||sub.custom_id!==binding){
+  if(!db?.prepare||sub.id!==data.id||!sub.custom_id)return response({state:'free'});
+  const sid=await hash('subscription:'+data.id+':'+sub.custom_id);
+  if(recover){
+   const last=Date.parse(sub.billing_info?.last_payment?.time);
+   if(sub.subscriber?.email_address?.trim().toLowerCase()!==data.email.toLowerCase()||!Number.isFinite(last)||Math.abs(Date.parse(data.date+'T12:00:00Z')-last)>36*3600000||!Number.isFinite(Date.parse(data.date)))return response({state:'free'});
+  }else{
+   const grant=await db.prepare("SELECT expiry FROM castery_grants WHERE sid=? AND binding=?").bind(sid,binding).first();
+   if(!grant||grant.expiry<=now)return response({state:'free'});
+  }
+  owner=sub.custom_id;
+ }
+ const entitlement=paid(sub,planId,owner,now);
  if(entitlement.state==='premium'){
   const last=Date.parse(sub.billing_info.last_payment.time);
   const q=new URLSearchParams({start_time:new Date(last-86400000).toISOString(),end_time:new Date(Math.min(now,last+86400000)).toISOString()});
   const list=await call('subscriptions/'+data.id+'/transactions?'+q);
   if(!list.transactions?.some(x=>x.status==='COMPLETED'&&validPrice(x.amount_with_breakdown?.gross_amount)&&Math.abs(Date.parse(x.time)-last)<3600000))return response({state:'free'});
+  if(recover){
+   const sid=await hash('subscription:'+data.id+':'+sub.custom_id);
+   await db.prepare("CREATE TABLE IF NOT EXISTS castery_grants (sid TEXT, binding TEXT, expiry INTEGER, PRIMARY KEY(sid,binding))").run();
+   await db.prepare("DELETE FROM castery_grants WHERE expiry<=?").bind(now).run();
+   await db.prepare("INSERT OR REPLACE INTO castery_grants(sid,binding,expiry) VALUES(?,?,?)").bind(sid,binding,entitlement.expires).run();
+  }
  }
  return response(entitlement);
 }
@@ -161,9 +193,9 @@ export async function handle({request,env,params},fetcher=fetch,now=Date.now()){
  try{
   const raw=await request.text();if(raw.length>6500)return response({error:'size'},413);
   const data=JSON.parse(raw),action=params.action;
-  if(action==='subscribe'||action==='paypal'){
+  if(action==='subscribe'||action==='paypal'||action==='recover'){
    if(new URL(request.url).origin!=='https://urysoft.pages.dev')return response({error:'origin'},403);
-   return await paypalCall(env,data,action==='subscribe',now,fetcher);
+   return await paypalCall(env,data,action==='subscribe',now,fetcher,action==='recover',request.headers.get('CF-Connecting-IP')||'unknown');
   }
   const google=serviceAccount(env.CASTERY_PLAY_SERVICE_ACCOUNT||env.GOOGLE_PLAY_SERVICE_ACCOUNT);
   const ready=!!google&&env.CASTERY_PLAY_ENABLED==='yes';
