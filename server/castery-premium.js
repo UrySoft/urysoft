@@ -159,7 +159,7 @@ async function paypalCall(env,data,create,now,fetcher,recover=false,ip=""){
   return response({id:sub.id,approve:approval(sub)});
  }
  let sub;
- try{sub=await call('subscriptions/'+data.id)}catch(e){if(recover&&e.status===404)return response({state:'free'});throw e}
+ try{sub=await call('subscriptions/'+data.id)}catch(e){if([400,404,422].includes(e.status))return response({state:'free'});throw e}
  let owner=binding;
  if(recover||sub.custom_id!==binding){
   if(!db?.prepare||sub.id!==data.id||!sub.custom_id)return response({state:'free'});
@@ -168,6 +168,7 @@ async function paypalCall(env,data,create,now,fetcher,recover=false,ip=""){
    const last=Date.parse(sub.billing_info?.last_payment?.time);
    if(sub.subscriber?.email_address?.trim().toLowerCase()!==data.email.toLowerCase()||!Number.isFinite(last)||Math.abs(Date.parse(data.date+'T12:00:00Z')-last)>36*3600000||!Number.isFinite(Date.parse(data.date)))return response({state:'free'});
   }else{
+   await db.prepare("CREATE TABLE IF NOT EXISTS castery_grants (sid TEXT, binding TEXT, expiry INTEGER, PRIMARY KEY(sid,binding))").run();
    const grant=await db.prepare("SELECT expiry FROM castery_grants WHERE sid=? AND binding=?").bind(sid,binding).first();
    if(!grant||grant.expiry<=now)return response({state:'free'});
   }
@@ -176,7 +177,8 @@ async function paypalCall(env,data,create,now,fetcher,recover=false,ip=""){
  const entitlement=paid(sub,planId,owner,now);
  if(entitlement.state==='premium'){
   const last=Date.parse(sub.billing_info.last_payment.time);
-  const q=new URLSearchParams({start_time:new Date(last-86400000).toISOString(),end_time:new Date(Math.min(now,last+86400000)).toISOString()});
+  const timestamp=t=>new Date(t).toISOString().replace(/\.\d{3}Z$/,'Z');
+  const q=new URLSearchParams({start_time:timestamp(last-86400000),end_time:timestamp(Math.min(now,last+86400000))});
   const list=await call('subscriptions/'+data.id+'/transactions?'+q);
   if(!list.transactions?.some(x=>x.status==='COMPLETED'&&validPrice(x.amount_with_breakdown?.gross_amount)&&Math.abs(Date.parse(x.time)-last)<3600000))return response({state:'free'});
   if(recover){

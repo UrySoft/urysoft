@@ -100,3 +100,9 @@ assert.equal(await check('paypal',restart),'free');
 for(let i=0;i<2;i++)await check('recover',recovered);
 assert.equal((await post('recover',recovered,testEnv,fake)).status,429);
 console.log('PASS PayPal restore, wrong email/date, missing payment, no billing, restart, original key, unknown key, refund, rate limit');
+
+const cleanDb=new DatabaseSync(':memory:');
+const freshEnv={...env,CASTERY_LIVE_DB:{prepare(sql){const stmt=cleanDb.prepare(sql);return {bind(...args){return {first:()=>stmt.get(...args),run:()=>stmt.run(...args)}},run:()=>stmt.run()}}}};
+assert.equal((await (await post('paypal',restart,freshEnv,fake)).json()).state,'free');
+assert.equal((await (await post('paypal',restart,freshEnv,async(url,o)=>url.includes('/subscriptions/')?new Response('',{status:404}):fake(url,o))).json()).state,'free');
+console.log('PASS stale installation key on fresh database and missing subscription');
