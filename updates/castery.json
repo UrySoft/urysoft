@@ -2,16 +2,16 @@
   "app": "castery",
   "packageName": "com.urysoft.relay",
   "status": "published",
-  "versionCode": 43,
-  "versionName": "1.2.10",
+  "versionCode": 45,
+  "versionName": "1.2.12",
   "playVersionCode": 0,
-  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.2.10.apk",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.2.12.apk",
   "notes": {
-    "es": "Ajusta el audio de Chromecast hasta dos segundos en ambos sentidos. Corregido el envío de carátulas al televisor.",
-    "ca": "Avança o endarrereix l’àudio de Chromecast fins a dos segons. Hem corregit l’enviament de caràtules al televisor.",
-    "en": "Adjust Chromecast audio sync by up to two seconds in either direction. Fixed cover art delivery to the TV."
+    "es": "Recupera Premium con el recibo de PayPal tras reinstalar. Si falla la marca, Castery reintenta el vídeo sin ella y ajusta la resolución.",
+    "ca": "Recupera Premium amb el rebut de PayPal després de reinstal·lar. Si falla la marca, Castery torna a provar el vídeo sense marca i ajusta la resolució.",
+    "en": "Restore Premium with your PayPal receipt after reinstalling. If the logo fails, Castery retries without it and adjusts the resolution."
   },
   "size": 41304485,
-  "sha256": "b68776b1b970608fdb2dcbe739448b117a52633ef8841d93fb140fa174df643d",
+  "sha256": "1ca1f88f4bdbf49e56974f88ca050d71f658d1bbc703e202fe8811e942178bee",
   "chunkSize": 4194304
 }
