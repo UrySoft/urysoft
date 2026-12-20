@@ -2,16 +2,16 @@
   "app": "castery",
   "packageName": "com.urysoft.relay",
   "status": "published",
-  "versionCode": 47,
-  "versionName": "1.2.14",
+  "versionCode": 48,
+  "versionName": "1.2.15",
   "playVersionCode": 0,
-  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.2.14.apk",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.2.15.apk",
   "notes": {
-    "es": "Restauración de Premium con el recibo de PayPal. La marca permanece activa en la edición gratuita, también al reintentar a 720p o 480p.",
-    "ca": "Restauració de Premium amb el rebut de PayPal. La marca es manté activa en l’edició gratuïta, també quan es torna a provar a 720p o 480p.",
-    "en": "Restore Premium with your PayPal receipt. The watermark stays on in the free edition, including retries at 720p or 480p."
+    "es": "Un solo botón para restaurar Premium. Reconoce códigos de Castery, suscripciones PayPal y transacciones que necesitan revisión manual. La marca sigue activa en la edición gratuita.",
+    "ca": "Un sol botó per restaurar Premium. Reconeix codis de Castery, subscripcions PayPal i transaccions que necessiten revisió manual. La marca es manté activa en l’edició gratuïta.",
+    "en": "One restore button for Castery codes, PayPal subscriptions and transactions requiring manual review. The free edition keeps the watermark on."
   },
-  "size": 41304485,
-  "sha256": "3309634f6392c8956dc4f779e9cadc0eed8da1c2cd92809693d3ae7ea44a9990",
+  "size": 41320869,
+  "sha256": "5354436cc84fdc7dd3396936dcb6b27d09a32295f523bc9988f976a0322f7f47",
   "chunkSize": 4194304
 }
