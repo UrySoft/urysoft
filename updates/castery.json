@@ -2,16 +2,16 @@
   "app": "castery",
   "packageName": "com.urysoft.relay",
   "status": "published",
-  "versionCode": 40,
-  "versionName": "1.2.7",
+  "versionCode": 43,
+  "versionName": "1.2.10",
   "playVersionCode": 0,
-  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.2.7.apk",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.2.10.apk",
   "notes": {
-    "es": "Castery Flix organiza películas y series. Inicio en la biblioteca con ChatGPT configurado, revisión de carátulas y traducción de fichas con opción de ver el original.",
-    "ca": "Castery Flix organitza pel·lícules i sèries. Inici a la biblioteca amb ChatGPT configurat, revisió de caràtules i traducció de fitxes amb opció de veure l’original.",
-    "en": "Castery Flix organizes movies and series. Start in your library with ChatGPT configured, review poster matches and switch between translated and original descriptions."
+    "es": "Ajusta el audio de Chromecast hasta dos segundos en ambos sentidos. Corregido el envío de carátulas al televisor.",
+    "ca": "Avança o endarrereix l’àudio de Chromecast fins a dos segons. Hem corregit l’enviament de caràtules al televisor.",
+    "en": "Adjust Chromecast audio sync by up to two seconds in either direction. Fixed cover art delivery to the TV."
   },
-  "size": 41283949,
-  "sha256": "e82887e74b623b71b415ce956eea768a26d3a81c68326da2ecda27438eea833a",
+  "size": 41304485,
+  "sha256": "b68776b1b970608fdb2dcbe739448b117a52633ef8841d93fb140fa174df643d",
   "chunkSize": 4194304
 }
