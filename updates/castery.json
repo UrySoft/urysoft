@@ -2,16 +2,16 @@
   "app": "castery",
   "packageName": "com.urysoft.relay",
   "status": "published",
-  "versionCode": 48,
-  "versionName": "1.2.15",
+  "versionCode": 49,
+  "versionName": "1.3.0",
   "playVersionCode": 0,
-  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.2.15.apk",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.3.0.apk",
   "notes": {
-    "es": "Un solo botón para restaurar Premium. Reconoce códigos de Castery, suscripciones PayPal y transacciones que necesitan revisión manual. La marca sigue activa en la edición gratuita.",
-    "ca": "Un sol botó per restaurar Premium. Reconeix codis de Castery, subscripcions PayPal i transaccions que necessiten revisió manual. La marca es manté activa en l’edició gratuïta.",
-    "en": "One restore button for Castery codes, PayPal subscriptions and transactions requiring manual review. The free edition keeps the watermark on."
+    "ca": "Dos indicadors en directe mostren la reserva de lectura i de processament durant l’emissió a Chromecast.",
+    "es": "Dos indicadores en directo muestran la reserva de lectura y procesamiento durante la emisión a Chromecast.",
+    "en": "Two live indicators show the input and processing buffers while casting to Chromecast."
   },
-  "size": 41320869,
-  "sha256": "5354436cc84fdc7dd3396936dcb6b27d09a32295f523bc9988f976a0322f7f47",
+  "size": 41316773,
+  "sha256": "b74e53756370888f437ead8fdb7a90f0563b48a9a0e8ca5d67e992ef3497af65",
   "chunkSize": 4194304
 }
