@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "app": "teclairc",
   "status": "published",
-  "versionCode": 30,
-  "versionName": "2.4.10",
-  "downloadUrl": "https://urysoft.pages.dev/descargas/teclairc/TeclaIRC-2.4.10.apk",
-  "sha256": "767ee54965795e587de5bc88dd6b47a80b75de6794bb90e9471d3ef485de0468",
+  "versionCode": 31,
+  "versionName": "2.4.11",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/teclairc/TeclaIRC-2.4.11.apk",
+  "sha256": "2048f2c64d80f252c94b6572030b8fe25da3e8c03a27372c622d7b62c0fbc02a",
   "changelog": {
-    "ca": "Els enllaços obren el web directament; les miniatures mantenen l’accés Premium. Entra a un canal escrivint-ne el nom a Xats, tanca converses amb l’opció de bloquejar el contacte i tanca tots els xats alhora.",
-    "es": "Los enlaces abren la web directamente; las miniaturas mantienen el acceso Premium. Entra en un canal escribiendo su nombre en Chats, cierra conversaciones con la opción de bloquear al contacto y cierra todos los chats a la vez.",
-    "en": "Links open websites directly; thumbnails retain Premium access. Join a channel by typing its name in Chats, close conversations with an option to block the contact, and close all chats at once."
+    "ca": "Tria el proveïdor d’allotjament cada vegada que comparteixis una imatge: tmp0.cc, BasePic o PixelVault. Caducitat segons el servei i rebuts de retirada. Les miniatures es carreguen de més recents a més antigues.",
+    "es": "Elige el proveedor de alojamiento al compartir cada imagen: tmp0.cc, BasePic o PixelVault. Caducidad según el servicio y recibos de retirada. Las miniaturas se cargan de más recientes a más antiguas.",
+    "en": "Choose a hosting provider every time you share an image: tmp0.cc, BasePic or PixelVault. Provider-specific expiry and deletion receipts. Thumbnails load from newest to oldest."
   }
 }
