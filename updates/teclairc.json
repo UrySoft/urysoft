@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "app": "teclairc",
   "status": "published",
-  "versionCode": 27,
-  "versionName": "2.4.8",
-  "downloadUrl": "https://urysoft.pages.dev/descargas/teclairc/TeclaIRC-2.4.8.apk",
-  "sha256": "5984880e8c110ed1c2785ca48be12df297ba164db2d15b04f10e25808b4fd400",
+  "versionCode": 30,
+  "versionName": "2.4.10",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/teclairc/TeclaIRC-2.4.10.apk",
+  "sha256": "767ee54965795e587de5bc88dd6b47a80b75de6794bb90e9471d3ef485de0468",
   "changelog": {
-    "es": "El directorio de canales se reintenta automáticamente si el servidor envía un listado provisional. La lista lateral reúne canales, privados e invitaciones. Puedes filtrar por autor o bloquearlo desde un mensaje.",
-    "ca": "El directori de canals es torna a consultar automàticament si el servidor envia una llista provisional. El tauler lateral agrupa canals, xats privats i invitacions. Pots filtrar per autor o bloquejar-lo des d’un missatge.",
-    "en": "The channel directory retries automatically when the server sends a provisional list. The sidebar brings together channels, private chats and invites. Filter by sender or block them from a message."
+    "ca": "Els enllaços obren el web directament; les miniatures mantenen l’accés Premium. Entra a un canal escrivint-ne el nom a Xats, tanca converses amb l’opció de bloquejar el contacte i tanca tots els xats alhora.",
+    "es": "Los enlaces abren la web directamente; las miniaturas mantienen el acceso Premium. Entra en un canal escribiendo su nombre en Chats, cierra conversaciones con la opción de bloquear al contacto y cierra todos los chats a la vez.",
+    "en": "Links open websites directly; thumbnails retain Premium access. Join a channel by typing its name in Chats, close conversations with an option to block the contact, and close all chats at once."
   }
 }
