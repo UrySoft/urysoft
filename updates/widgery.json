@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "app": "widgery",
   "status": "published",
-  "versionCode": 60,
-  "versionName": "3.1.1",
-  "downloadUrl": "https://github.com/UrySoft/urysoft/releases/download/widgery-3.1.1/Widgery-3.1.1.apk",
-  "sha256": "d15e335872b282b51ba70b6e4f2a4660e53efa2df40b2521eb260dc4ffb81852",
+  "versionCode": 61,
+  "versionName": "3.1.2",
+  "downloadUrl": "https://github.com/UrySoft/urysoft/releases/download/widgery-3.1.2/Widgery-3.1.2.apk",
+  "sha256": "e20384eb72ec4b5dc49b4ea1f3aa14c49c05f55d75edcf2834e3498394245f95",
   "changelog": {
-    "es": "Comprueba nuevas versiones al abrir la app, sin esperar 24 horas. Conserva las funciones Gratis y Premium anteriores.",
-    "ca": "Comprova versions noves en obrir l’app, sense esperar 24 hores. Conserva les funcions Gratis i Premium anteriors.",
-    "en": "Checks for updates when opening the app without waiting 24 hours. Preserves existing Free and Premium features."
+    "ca": "Actualització a 3.1.2, alineada amb Google Play. Manté les funcions, les llicències PayPal i l’actualitzador web.",
+    "es": "Actualización a 3.1.2, alineada con Google Play. Conserva las funciones, las licencias PayPal y el actualizador web.",
+    "en": "Update to 3.1.2 aligned with Google Play. Preserves features, PayPal licenses and web updates."
   }
 }
