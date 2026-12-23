@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "app": "storagey",
   "status": "published",
-  "versionCode": 38,
-  "versionName": "4.1.5",
-  "downloadUrl": "https://github.com/UrySoft/urysoft/releases/download/storagey-4.1.5/Storagey-4.1.5.apk",
-  "sha256": "d54954bb00f57d302bda60064cee2143d145a75b6fad76a457022efbf9b26f38",
+  "versionCode": 41,
+  "versionName": "4.1.8",
+  "downloadUrl": "https://github.com/UrySoft/urysoft/releases/download/storagey-4.1.8/Storagey-4.1.8.apk",
+  "sha256": "6347851214e70bec527e297b36926f147a3be0f44222fc9b7f5c7745316d5e42",
   "changelog": {
-    "es": "Al abrir una foto desde el widget, el visor de Android muestra el archivo original.",
-    "ca": "En obrir una foto des del giny, el visor d’Android mostra el fitxer original.",
-    "en": "Opening a photo from the widget displays the original file in Android’s image viewer."
+    "ca": "Avís informat de l’accés als fitxers i compatibilitat amb Android 16.",
+    "es": "Aviso informado de acceso a archivos y compatibilidad con Android 16.",
+    "en": "Informed all-files access disclosure and Android 16 compatibility."
   }
 }
