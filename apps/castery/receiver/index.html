@@ -29,7 +29,7 @@ article{width:16.8vw;display:flex;align-items:center;gap:.8vw}
 article img,article i{width:4.7vw;height:4.7vw;border-radius:50%;object-fit:cover;background:#295261;flex:none;text-align:center;line-height:4.7vw;font-style:normal;color:#a6f6e2}
 article div{min-width:0}article b{font-size:1.18vw}article small{font-size:1.1vw;color:#adcad5;margin-top:.35vw}
 </style>
-<link href="intro.css" rel="stylesheet">
+<link href="intro.css?v=142" rel="stylesheet">
 <body>
 <video class="castMediaElement" playsinline></video>
 <section id="pause" hidden>
@@ -42,6 +42,21 @@ article div{min-width:0}article b{font-size:1.18vw}article small{font-size:1.1vw
  <img id="scene-art" alt="" hidden>
  <div class="shade"></div>
  <header><img src="../icon.png" alt=""><b>Castery</b><span>by UrySoft</span></header>
+ <aside id="deck" hidden>
+  <div id="deck-panel">
+   <h1 id="movie-name"></h1><div id="movie-spec"></div>
+   <div id="stages"><div id="step0"><i></i><b id="step-text0"></b></div><div id="step1"><i></i><b id="step-text1"></b></div><div id="step2"><i></i><b id="step-text2"></b></div><div id="step3"><i></i><b id="step-text3"></b></div></div>
+   <div id="deck-tag"></div><div id="actor-name"></div><div id="actor-role"></div>
+   <div id="story-page"></div><div id="actor-credits"></div>
+   <img id="portrait" hidden alt="">
+  </div>
+  <div id="deck-progress"><span id="load-text"></span><b id="load-count"></b><div><i id="load-bar"></i></div></div>
+  <div id="ribbon">
+   <img id="deck-origin" alt=""><b id="deck-source"></b><strong id="deck-speed"></strong>
+   <div><i style="animation-delay:-1.60s"></i><i style="animation-delay:-1.52s"></i><i style="animation-delay:-1.44s"></i><i style="animation-delay:-1.36s"></i><i style="animation-delay:-1.28s"></i><i style="animation-delay:-1.20s"></i><i style="animation-delay:-1.12s"></i><i style="animation-delay:-1.04s"></i><i style="animation-delay:-0.96s"></i><i style="animation-delay:-0.88s"></i><i style="animation-delay:-0.80s"></i><i style="animation-delay:-0.72s"></i><i style="animation-delay:-0.64s"></i><i style="animation-delay:-0.56s"></i><i style="animation-delay:-0.48s"></i><i style="animation-delay:-0.40s"></i><i style="animation-delay:-0.32s"></i><i style="animation-delay:-0.24s"></i><i style="animation-delay:-0.16s"></i><i style="animation-delay:-0.08s"></i></div>
+   <img src="../icon.png" alt=""><b id="deck-label"></b><strong id="deck-factor"></strong>
+  </div>
+ </aside>
  <main>
   <h1 id="cine-title"></h1><div id="cine-details"></div>
   <div id="cine-story"></div>
@@ -68,7 +83,7 @@ article div{min-width:0}article b{font-size:1.18vw}article small{font-size:1.1vw
  </svg><strong id="cine-factor"></strong></div>
  </footer>
 </section>
-<script src="intro.js"></script>
+<script src="intro.js?v=142"></script>
 <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
 <script src="display.js"></script>
 </body></html>

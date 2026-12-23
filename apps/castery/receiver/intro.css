@@ -41,3 +41,68 @@
 .active{stroke:currentColor;stroke-dasharray:258;stroke-dashoffset:258;transition:stroke-dashoffset .55s linear}
 .hand{transform-origin:90px 86px;transition:transform .55s linear}
 .dial strong{font-size:2.03vw;font-variant-numeric:tabular-nums}
+/* Castery 1.4.2. The original interface remains available to v1 senders. */
+#cinema.feature{background:radial-gradient(ellipse at 79% 28%,#164752,#0c233a 37%,#030714 78%)}
+#cinema.feature #scene-art:not(.poster){height:100vh;width:100vw;object-position:58% center}
+#cinema.feature .shade{background:linear-gradient(90deg,#020610 0%,rgba(2,6,16,.96) 21%,rgba(2,6,16,.83) 40%,transparent 77%),linear-gradient(0deg,#020915a1,transparent 37%)}
+#cinema.feature header{left:3.35vw;top:4.7vh;display:grid;grid-template-columns:5.35vw auto;grid-template-rows:3.35vw 2vw;grid-gap:0 1.1vw;font-size:3.1vw;letter-spacing:-.08vw}
+#cinema.feature header img{width:5.35vw;height:5.35vw;grid-row:span 2}
+#cinema.feature header span{padding:0;border:0;font-size:1.55vw;color:#d4d7e1}
+.feature footer,.feature main>*:not(#stars),.feature:not(.page1) main{display:none!important}
+#cinema.feature.page1 main{top:75.5vh;height:7.6vh;left:3.45vw}
+.feature #stars{margin:0;gap:2.05vw}
+.feature #stars>div{font-size:1.37vw}
+.feature #stars img{width:4.2vw;height:4.2vw}
+.feature #stars span{max-width:11.2vw}
+#deck,#deck-panel{position:absolute;inset:0;text-shadow:0 .13vw .85vw #03060ecc}
+#deck-panel.even{animation:appear1 .48s ease-out}
+#deck-panel.odd{animation:appear2 .48s ease-out}
+@keyframes appear1{from{opacity:0;transform:translateY(.55vw)}to{opacity:1;transform:none}}
+@keyframes appear2{from{opacity:0;transform:translateY(.55vw)}to{opacity:1;transform:none}}
+#movie-name{position:absolute;left:3.3vw;top:18.9vh;width:51vw;margin:0;font-size:4.88vw;font-weight:750;line-height:.98;letter-spacing:-.12vw}
+#movie-spec{position:absolute;left:3.55vw;top:37.5vh;width:54vw;color:#d9dce6;font-size:1.79vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+#stages{position:absolute;top:45.7vh;left:3.75vw}
+#stages>div{height:9vh;display:flex;align-items:flex-start;gap:1.8vw;position:relative;font-size:1.87vw;color:#bac2ce}
+#stages>div.live{height:12.4vh}
+#stages>div:not(:last-child):after{content:"";position:absolute;top:3.06vw;bottom:.46vw;left:1.29vw;width:.14vw;background:#8294a8}
+#stages i{width:2.65vw;height:2.65vw;border:.25vw solid #718094;border-radius:50%;display:block}
+#stages .done,#stages .live{color:#fff}
+#stages .done i{background:#5ef5cd;border:0}
+#stages .done i:before{content:"";display:block;width:1.08vw;height:.55vw;border:solid #08181e;border-width:0 0 .25vw .25vw;transform:translate(.69vw,.75vw) rotate(-45deg)}
+#stages .live i{border-color:#5bf4ca #5bf4ca #5bf4ca #24384f;animation:ring 1.35s linear infinite}
+@keyframes ring{to{transform:rotate(360deg)}}
+#stages b{max-width:43vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:2.6vw}
+#stages .live b{max-width:32vw}
+#deck-progress{position:absolute;top:82.4vh;left:3.55vw;right:3.55vw;font-size:1.35vw;color:#ddfff8;display:flex;gap:1.45vw;align-items:center}
+#deck-progress>div{flex:1;background:#34465d;height:.69vw;border-radius:2vw;overflow:hidden}
+#load-bar{display:block;height:100%;border-radius:1vw;background:#5af4cb;transition:width .48s linear}
+#load-bar.wait{animation:wait 1.7s ease-in-out infinite alternate}
+#load-count{font-variant-numeric:tabular-nums}
+.page0 #deck-progress{left:8.2vw;width:45.3vw;top:calc(45.7vh + var(--row,0) * 9vh);display:block;text-align:right;font-size:1.74vw;line-height:2.6vw}
+.page0 #deck-progress>div{margin-top:.58vw;height:.87vw;width:100%}
+.page0 #load-text,.page0 #deck-tag,.page0 #story-page,.feature:not(.page0) #stages,.feature:not(.page2) #actor-name,.feature:not(.page2) #actor-role,.feature:not(.page2) #actor-credits,.feature:not(.page2) #portrait{display:none}
+#deck-tag{position:absolute;top:43.7vh;left:3.55vw;font-size:1.58vw;font-weight:bold;color:#6bf6d1;letter-spacing:.065vw}
+#story-page{position:absolute;top:48.2vh;left:3.55vw;width:54vw;white-space:pre;font-size:1.83vw;line-height:1.36;color:#eff4fc}
+.page2 #movie-name{top:7vh;left:29vw;font-size:1.85vw;line-height:1.15;letter-spacing:0;width:64vw;white-space:nowrap;display:block;text-overflow:ellipsis}
+.page2 #movie-spec{display:none}
+.page2 #deck-tag{top:21vh}
+#actor-name,#actor-role,#actor-credits{position:absolute;left:3.55vw;width:52vw;overflow:hidden}
+#actor-name{top:26.3vh;font-size:4.1vw;line-height:1.07;font-weight:bold;letter-spacing:-.08vw;white-space:nowrap;text-overflow:ellipsis}
+#actor-role{top:36.4vh;font-size:2vw;color:#7af7d6;white-space:nowrap;text-overflow:ellipsis}
+.page2 #story-page{top:45vh}
+#actor-credits{top:68vh;font-size:1.63vw;line-height:1.34;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#portrait{position:absolute;right:9.1vw;top:14vh;height:63vh;width:25vw;border-radius:1.48vw;object-fit:cover;object-position:center 25%;border:.11vw solid #c5f6ef69;box-shadow:0 1vw 3vw #010711aa;animation:appear1 .55s ease-out}
+#ribbon{position:absolute;left:2.75vw;right:2.75vw;bottom:3.6vh;height:9.7vh;display:flex;gap:1.18vw;align-items:center;padding:0 2.2vw;border:.09vw solid #506888a0;border-radius:1.35vw;background:linear-gradient(100deg,#071426ef,#060e1dda);font-size:1.76vw;color:#4ad6ff;white-space:nowrap}
+#ribbon img{width:3.42vw;height:3.42vw;object-fit:contain;border-radius:.72vw}
+#ribbon>div{flex:1;margin:0 1.6vw;display:flex;justify-content:space-between;align-items:center}
+#ribbon i{width:.5vw;height:.5vw;border-radius:100%;background:#41c8ff;box-shadow:0 0 .85vw currentColor;animation:pulse 1.6s linear infinite}
+#ribbon i:nth-child(n+10){background:#63f7ce;color:#63f7ce}
+#deck-label,#deck-factor{color:#68f6d2}
+#ribbon strong{font-variant-numeric:tabular-nums}
+@keyframes pulse{0%,100%{opacity:.42;transform:scale(.75)}50%{opacity:1;transform:scale(1.17)}}
+/* The shared receiver uses a plain media element, with controls on the sender. */
+video:not([controls])::-webkit-media-controls{display:none!important}
+video:not([controls])::-webkit-media-controls-enclosure{display:none!important}
+#cinema.feature.page1 main{top:74vh}
+#cinema.feature:not(.page0) #deck-progress{top:82.8vh}
+#cinema.feature #movie-name:not(:empty){overflow-wrap:anywhere}
