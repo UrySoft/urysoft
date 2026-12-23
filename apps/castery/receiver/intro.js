@@ -4,18 +4,67 @@ const cinema=(()=>{
  const get=id=>document.getElementById(id),root=get('cinema'),art=get('scene-art');
  const clamp=x=>Math.max(0,Math.min(1,Number(x)||0));
  let job='',owner='',seq=0,timer,loading=false,finished=[];
- let serial=-1,modern=false;
+ let serial=-1,modern=false,groupKey='',faces=[],piece=null,remote='',full=false,rev=0;
+ const remoteImage=url=>typeof url==='string'&&url.length<=440&&/^https:\/\/(?:image\.tmdb\.org|images\.metahub\.space|m\.media-amazon\.com|static\.tvmaze\.com|images?\.cinemeta\.strem\.io|images\.strem\.io)\/[^?#\\]+$/.test(url);
+ function upgrade(url,external,version){
+  const active=job;
+  const image=new Image();
+  image.onload=()=>{
+   if(!job||job!==active||external&&remote!==url||!external&&(full||version!==rev))return;
+   if(image.naturalWidth<1||image.naturalHeight<1||image.naturalWidth>8192||image.naturalHeight>8192)return;
+   if(!art.hidden&&image.naturalWidth<art.naturalWidth&&image.naturalHeight<=art.naturalHeight)return;
+   if(external)full=true;
+   art.onload=null;art.src=url;art.hidden=false;
+   art.className=image.naturalWidth<image.naturalHeight?'poster':'';
+  };
+  image.src=url;
+ }
+ function detail(o){
+  if(!Number.isSafeInteger(o.revision)||!Number.isInteger(o.offset)||!Number.isInteger(o.size)||
+    o.size<4||o.size>480000||o.size%4||typeof o.part!=='string'||o.part.length>16000||
+    !/^[A-Za-z0-9+/]+={0,2}$/.test(o.part))return false;
+  if(o.offset===0&&o.revision>rev){
+   rev=o.revision;piece={data:'',size:o.size};
+  }
+  if(!piece||o.revision!==rev||piece.size!==o.size||piece.data.length!==o.offset||o.offset+o.part.length>o.size)return false;
+  piece.data+=o.part;
+  if(piece.data.length===o.size){
+   const data=piece.data;piece=null;
+   if(!data.startsWith('/9j/')||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))return false;
+   if(!full)upgrade('data:image/jpeg;base64,'+data,false,rev);
+  }
+  return true;
+ }
+ function lineup(o){
+  const target=get('lineup');if(!target)return;
+  const group=Array.isArray(o.group)?o.group.slice(0,8):[];
+  const signature=JSON.stringify([o.serial,group]);
+  if(signature===groupKey)return;
+  groupKey=signature;target.textContent='';faces=[];
+  for(const person of group){
+   const card=document.createElement('div'),image=new Image(),initial=document.createElement('i');
+   const name=document.createElement('b'),role=document.createElement('small'),copy=document.createElement('div');
+   card.className='member';name.textContent=String(person&&person.name||'').slice(0,54);
+   role.textContent=String(person&&person.role||'').slice(0,58);
+   initial.textContent=name.textContent.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('');
+   image.hidden=true;image.onload=()=>{if(groupKey===signature){image.hidden=false;initial.hidden=true}};
+   if(person&&remoteImage(person.photo))image.src=person.photo;
+   faces.push(image);copy.append(name,role);card.append(image,initial,copy);target.appendChild(card);
+  }
+ }
  const set=(id,value)=>{
   const el=get(id),text=typeof value==='string'?value.slice(0,600):'';
   if(el.textContent!==text)el.textContent=text;
  };
  function deck(o,provider,waiting){
   if(!get('deck')){root.className='';return}
-  const next=o.layout===2&&Number.isInteger(o.mode)&&o.mode>=0&&o.mode<=2&&Number.isSafeInteger(o.serial);
+  const next=o.layout===2&&Number.isInteger(o.mode)&&o.mode>=0&&o.mode<=3&&Number.isSafeInteger(o.serial);
   modern=next;
   get('deck').hidden=!next;
   if(!next){root.className='';return}
   root.className='feature page'+o.mode;
+  if(o.mode===3)lineup(o);
+  if(remoteImage(o.backdrop)&&remote!==o.backdrop){remote=o.backdrop;upgrade(remote,true,0)}
   const changed=serial!==o.serial;
   if(changed){
    serial=o.serial;
@@ -24,7 +73,7 @@ const cinema=(()=>{
   }
   set('movie-name',o.title);set('movie-spec',o.details);
   const title=get('movie-name');
-  title.style.fontSize=o.mode===2?'':title.textContent.length>40?'3.34vw':'';
+  title.style.fontSize=o.mode>=2?'':title.textContent.length>40?'3.34vw':'';
   set('deck-tag',o.tag);set('story-page',o.mode===2?o.bio:o.story);
   set('actor-name',o.actor);set('actor-role',o.role);set('actor-credits',o.credits);
   get('actor-name').style.fontSize=get('actor-name').textContent.length>23?'2.95vw':'';
@@ -48,7 +97,8 @@ const cinema=(()=>{
   }
  }
  function clear(){
-  serial=-1;modern=false;
+  serial=-1;modern=false;groupKey='';faces=[];piece=null;remote='';full=false;rev=0;
+  if(get('lineup'))get('lineup').textContent='';
   if(get('deck')){
    get('deck').hidden=true;
   for(const key of ['movie-name','movie-spec','deck-tag','story-page','actor-name','actor-role','actor-credits'])set(key,'');
@@ -86,9 +136,15 @@ const cinema=(()=>{
   seq=o.seq;
   if(o.intro==='cancel'){hide();return true}
   if(o.intro==='ready'){load();return true}
+  if(o.intro==='detail')return detail(o);
   if(o.intro==='art'){
-   if(!Number.isInteger(o.slot)||o.slot<0||o.slot>4||typeof o.jpeg!=='string'||
+   if(!Number.isInteger(o.slot)||o.slot<0||o.slot>12||typeof o.jpeg!=='string'||
       o.jpeg.length>23336||!/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(o.jpeg))return false;
+   if(o.slot===0&&full)return true;
+   if(o.slot>=5){
+    if(o.serial!==serial||root.className!=='feature page3'||!faces[o.slot-5])return false;
+    faces[o.slot-5].src='data:image/jpeg;base64,'+o.jpeg;return true;
+   }
    if(o.slot===4&&(!modern||o.serial!==serial||root.className!=='feature page2'))return false;
    const img=o.slot===4?get('portrait'):o.slot===0?art:get('star-img'+(o.slot-1));
    img.onload=()=>{
