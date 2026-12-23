@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "app": "lumen",
   "status": "published",
-  "versionName": "4.0.3",
-  "versionCode": 40003,
-  "downloadUrl": "https://github.com/UrySoft/urysoft/releases/download/lumen-4.0.3/Lumen-4.0.3.apk",
-  "sha256": "bfc1c600ef62133fdb8dd88b072b89be23ecfc6c6e975c3927c801800e055a3b",
+  "versionName": "4.0.5",
+  "versionCode": 40005,
+  "downloadUrl": "https://github.com/UrySoft/urysoft/releases/download/lumen-4.0.5/Lumen-4.0.5.apk",
+  "sha256": "1119790cfe6f88e446ce1546b6190554d85ea7252903833d2fc4fea454b3a0c8",
   "mandatory": false,
   "changelog": {
-    "es": "Comprueba nuevas versiones cada vez que abres la app, sin esperar 24 horas. Consulta en segundo plano; sin Internet puedes seguir usando la app.",
-    "ca": "Comprova versions noves cada vegada que obres l’app, sense esperar 24 hores. Consulta en segon pla; sense Internet pots continuar fent servir l’app.",
-    "en": "Checks for updates every time you open the app, without waiting 24 hours. Runs in the background; the app remains usable offline."
+    "ca": "Actualització a la versió 4.0.5, alineada amb Google Play.",
+    "es": "Actualización a la versión 4.0.5, alineada con Google Play.",
+    "en": "Update to version 4.0.5, aligned with Google Play."
   }
 }
