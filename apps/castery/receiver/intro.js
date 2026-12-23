@@ -100,7 +100,14 @@ const cinema=(()=>{
    return true;
   }
   if(o.intro!=='state')return false;
-  clearTimeout(timer);timer=setTimeout(hide,25000);
+  clearTimeout(timer);
+  // Keep the job and sequence across transient loss. Cancel and LOAD still retire it immediately.
+  if(o.layout===2){
+   timer=setTimeout(()=>{
+    root.className='feature recover';
+    timer=setTimeout(hide,53000);
+   },12000);
+  }else timer=setTimeout(hide,25000);
   for(const key of ['title','details','story','phase','amount','source','label','speed','factor']){
    const value=typeof o[key]==='string'?o[key].slice(0,500):'';
    const node=get('cine-'+key);if(node.textContent!==value)node.textContent=value;

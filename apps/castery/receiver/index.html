@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Castery · UrySoft</title>
+<link rel="preload" href="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js" as="script">
+<link rel="preload" href="intro.js?v=143" as="script">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#000;color:#f5fafb;font:1.55vw Arial,sans-serif;overflow:hidden}
 [hidden]{display:none!important}
@@ -28,6 +30,14 @@ h2{font-size:1.52vw;margin:0 0 1.1vw;color:#9ebcc9;font-weight:normal}
 article{width:16.8vw;display:flex;align-items:center;gap:.8vw}
 article img,article i{width:4.7vw;height:4.7vw;border-radius:50%;object-fit:cover;background:#295261;flex:none;text-align:center;line-height:4.7vw;font-style:normal;color:#a6f6e2}
 article div{min-width:0}article b{font-size:1.18vw}article small{font-size:1.1vw;color:#adcad5;margin-top:.35vw}
+#cinema.idle.feature header{transform:none}
+#launch{display:none;position:absolute;left:3.6vw;bottom:9vh;align-items:center;gap:1.55vw;color:#e8faf6;font-size:2.1vw;letter-spacing:-.03vw}
+#cinema.idle #launch,#cinema.recover #launch{display:flex}
+#cinema.recover #deck,#cinema.recover main{display:none!important}
+#launch i{width:.74vw;height:.74vw;background:#6af4ce;border-radius:50%;box-shadow:0 0 1.5vw #58edc7;animation:signal 1.6s ease-in-out infinite}
+#launch i+i{margin-left:-.86vw;animation-delay:.21s}
+#launch i+i+i{animation-delay:.42s}
+@keyframes signal{0%,78%,100%{opacity:.28;transform:scale(.75)}35%{opacity:1;transform:scale(1.05)}}
 </style>
 <link href="intro.css?v=142" rel="stylesheet">
 <body>
@@ -38,10 +48,15 @@ article div{min-width:0}article b{font-size:1.18vw}article small{font-size:1.1vw
 <div id="timeline"><div id="track"><div id="fill"></div></div><span id="left"></span><span id="time"></span></div>
 <div id="actors"><h2 id="heading"></h2><div id="people"></div></div>
 </section>
-<section id="cinema" class="idle">
+<section id="cinema" class="idle feature">
  <img id="scene-art" alt="" hidden>
  <div class="shade"></div>
  <header><img src="../icon.png" alt=""><b>Castery</b><span>by UrySoft</span></header>
+ <div id="launch"><i></i><i></i><i></i><span id="launch-label">Connecting to your phone…</span></div>
+ <script>
+  const tvLanguage=(navigator.language||'en').slice(0,2);
+  document.getElementById('launch-label').textContent=tvLanguage==='es'?'Conectando con el móvil…':tvLanguage==='ca'?'Connectant amb el mòbil…':'Connecting to your phone…';
+ </script>
  <aside id="deck" hidden>
   <div id="deck-panel">
    <h1 id="movie-name"></h1><div id="movie-spec"></div>
@@ -83,7 +98,7 @@ article div{min-width:0}article b{font-size:1.18vw}article small{font-size:1.1vw
  </svg><strong id="cine-factor"></strong></div>
  </footer>
 </section>
-<script src="intro.js?v=142"></script>
+<script src="intro.js?v=143"></script>
 <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
 <script src="display.js"></script>
 </body></html>
