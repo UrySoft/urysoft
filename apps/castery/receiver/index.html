@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Castery · UrySoft</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#f5fafb;font:1.55vw Arial,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+video{position:absolute;width:100%;height:100%;left:0;top:0;object-fit:contain;background:#000;z-index:2}
+body.card video{width:26vw;height:14.625vw;left:68vw;top:14vh;border-radius:.9vw}
+#pause{position:absolute;inset:0;background:radial-gradient(ellipse at 10% 12%,#1b424c,#102531 40%,#09131f 80%);padding:10vh 6vw}
+#cover{width:18vw;height:27vw;object-fit:cover;float:left;box-shadow:0 1vw 3vw #0007;border-radius:1vw}
+#copy{margin-left:21vw;width:38vw}
+#cover[hidden]+#copy{margin-left:0;width:58vw}
+h1{font-size:3.1vw;letter-spacing:-.08vw;margin:1.2vw 0 .7vw;line-height:1.07}
+#meta,#state{color:#74f6d5;font-weight:bold;font-size:1.26vw;letter-spacing:.04em}
+#state{display:flex;align-items:center;gap:.65vw;text-transform:uppercase}
+#state:before{content:"";width:.32vw;height:1.12vw;border-left:.32vw solid;border-right:.32vw solid}
+#plot{font-size:1.48vw;color:#d4e4ed;line-height:1.4;margin-top:1.1vw;white-space:pre-line}
+#plot,h1{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;-webkit-line-clamp:6}
+h1{-webkit-line-clamp:2}
+#meta,#people b,#people small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+#timeline{position:absolute;width:26vw;left:68vw;top:44vh;color:#d7e5ea;font-size:1.24vw}
+#track{height:.43vw;background:#345360;border-radius:1vw;overflow:hidden;margin-bottom:1vw}
+#fill{height:100%;background:#71f6d4}
+#left{float:right}
+#actors{position:absolute;bottom:9vh;left:6vw;right:6vw}
+h2{font-size:1.52vw;margin:0 0 1.1vw;color:#9ebcc9;font-weight:normal}
+#people{display:flex;gap:1vw}
+article{width:16.8vw;display:flex;align-items:center;gap:.8vw}
+article img,article i{width:4.7vw;height:4.7vw;border-radius:50%;object-fit:cover;background:#295261;flex:none;text-align:center;line-height:4.7vw;font-style:normal;color:#a6f6e2}
+article div{min-width:0}article b{font-size:1.18vw}article small{font-size:1.1vw;color:#adcad5;margin-top:.35vw}
+</style>
+<link href="intro.css" rel="stylesheet">
+<body>
+<video class="castMediaElement" playsinline></video>
+<section id="pause" hidden>
+<img id="cover" hidden alt="">
+<div id="copy"><div id="state"></div><h1 id="title"></h1><div id="meta"></div><div id="plot"></div></div>
+<div id="timeline"><div id="track"><div id="fill"></div></div><span id="left"></span><span id="time"></span></div>
+<div id="actors"><h2 id="heading"></h2><div id="people"></div></div>
+</section>
+<section id="cinema" class="idle">
+ <img id="scene-art" alt="" hidden>
+ <div class="shade"></div>
+ <header><img src="../icon.png" alt=""><b>Castery</b><span>by UrySoft</span></header>
+ <main>
+  <h1 id="cine-title"></h1><div id="cine-details"></div>
+  <div id="cine-story"></div>
+  <div id="stars"><div id="star0" hidden><img hidden alt="" id="star-img0"><span id="star-name0"></span></div><div id="star1" hidden><img hidden alt="" id="star-img1"><span id="star-name1"></span></div><div id="star2" hidden><img hidden alt="" id="star-img2"><span id="star-name2"></span></div></div>
+ </main>
+ <footer>
+ <div class="transfer"><div class="flow"><img id="origin" alt=""><div><i></i><i></i><i></i></div><img src="../icon.png" alt=""></div>
+ <div class="report"><b id="cine-phase"></b><span id="cine-amount"></span></div>
+ <div class="bar"><div id="reserve"></div></div></div>
+ <div class="dial read"><b id="cine-source"></b>
+ <svg viewBox="0 0 180 94">
+ <path class="rim" d="M8 86a82 82 0 0 1 164 0"/>
+ <path class="rim active" id="arc-read" d="M8 86a82 82 0 0 1 164 0"/>
+ <g stroke="#b8d5e5"><path d="M17 86h10" stroke-width="1.9" transform="rotate(0 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(6 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(12 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(18 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(24 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(30 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(36 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(42 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(48 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(54 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(60 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(66 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(72 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(78 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(84 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(90 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(96 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(102 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(108 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(114 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(120 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(126 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(132 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(138 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(144 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(150 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(156 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(162 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(168 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(174 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(180 90 86)"/></g>
+ <path class="hand" id="needle-read" fill="#f3faff" d="M90 81L25 86L90 91Z"/>
+ <circle cx="90" cy="86" r="6" fill="#142134" stroke="white" stroke-width="2.2"/>
+ </svg><strong id="cine-speed"></strong></div><div class="dial build"><b id="cine-label"></b>
+ <svg viewBox="0 0 180 94">
+ <path class="rim" d="M8 86a82 82 0 0 1 164 0"/>
+ <path class="rim active" id="arc-build" d="M8 86a82 82 0 0 1 164 0"/>
+ <g stroke="#b8d5e5"><path d="M17 86h10" stroke-width="1.9" transform="rotate(0 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(6 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(12 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(18 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(24 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(30 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(36 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(42 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(48 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(54 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(60 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(66 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(72 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(78 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(84 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(90 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(96 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(102 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(108 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(114 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(120 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(126 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(132 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(138 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(144 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(150 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(156 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(162 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(168 90 86)"/><path d="M17 86h4" stroke-width="1" transform="rotate(174 90 86)"/><path d="M17 86h10" stroke-width="1.9" transform="rotate(180 90 86)"/></g>
+ <path class="hand" id="needle-build" fill="#f3faff" d="M90 81L25 86L90 91Z"/>
+ <circle cx="90" cy="86" r="6" fill="#142134" stroke="white" stroke-width="2.2"/>
+ </svg><strong id="cine-factor"></strong></div>
+ </footer>
+</section>
+<script src="intro.js"></script>
+<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+<script src="display.js"></script>
+</body></html>
