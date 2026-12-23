@@ -2,16 +2,16 @@
   "app": "castery",
   "packageName": "com.urysoft.relay",
   "status": "published",
-  "versionCode": 49,
-  "versionName": "1.3.0",
+  "versionCode": 55,
+  "versionName": "1.3.6",
   "playVersionCode": 0,
-  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.3.0.apk",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.3.6.apk",
   "notes": {
-    "ca": "Dos indicadors en directe mostren la reserva de lectura i de processament durant l’emissió a Chromecast.",
-    "es": "Dos indicadores en directo muestran la reserva de lectura y procesamiento durante la emisión a Chromecast.",
-    "en": "Two live indicators show the input and processing buffers while casting to Chromecast."
+    "ca": "Nova vista dels dos búfers amb velocitat i minuts disponibles. Preparació anticipada de Google Drive i accés a la biblioteca des del comandament.",
+    "es": "Nueva vista de los dos búferes con velocidad y minutos disponibles. Preparación anticipada de Google Drive y acceso a la biblioteca desde el mando.",
+    "en": "New live gauges show both buffer speeds and minutes in reserve. Google Drive preparation starts earlier and you can open your library from the remote."
   },
-  "size": 41316773,
-  "sha256": "b74e53756370888f437ead8fdb7a90f0563b48a9a0e8ca5d67e992ef3497af65",
+  "size": 41337533,
+  "sha256": "741cf14cb1f4fe8d97bc0d9d0f983dd35467b03e8abd89776f8b7f9d52226082",
   "chunkSize": 4194304
 }
