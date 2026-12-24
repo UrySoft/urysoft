@@ -2,16 +2,16 @@
   "app": "castery",
   "packageName": "com.urysoft.relay",
   "status": "published",
-  "versionCode": 68,
-  "versionName": "1.4.10",
+  "versionCode": 70,
+  "versionName": "1.5.1",
   "playVersionCode": 0,
-  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.4.10.apk",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.5.1.apk",
   "notes": {
-    "es": "Mientras se prepara el vídeo, consulta la sinopsis y el reparto en Chromecast. Los protagonistas aparecen primero. La pantalla de pausa muestra un póster más grande y dos filas de reparto.",
-    "ca": "Mentre es prepara el vídeo, consulta la sinopsi i el repartiment a Chromecast. Els protagonistes apareixen primer. La pantalla de pausa mostra un pòster més gran i dues files de repartiment.",
-    "en": "See the synopsis and cast on Chromecast while your video gets ready. Lead actors appear first. The pause screen now features a larger poster and two rows of cast members."
+    "es": "El mando aprovecha mejor el espacio en móviles pequeños. Al añadir tu primera carpeta, la pestaña Carpetas pasa a ser Biblioteca. Gestiona las carpetas desde Opciones avanzadas → Biblioteca. Castery reutiliza las carátulas y fichas que ya tienes.",
+    "ca": "El comandament aprofita millor l’espai en mòbils petits. Quan afegeixes la primera carpeta, la pestanya Carpetes passa a ser Biblioteca. Gestiona les carpetes des de Opcions avançades → Biblioteca. Castery reutilitza les caràtules i les fitxes que ja tens.",
+    "en": "The remote fits smaller screens better. After you add your first folder, the Folders tab becomes Library. Manage folders in Advanced options → Library. Castery reuses existing artwork and movie details."
   },
-  "size": 41386741,
-  "sha256": "1b8e0a45e6684b3b0a4c0efed307b280e56af796abdaf74006eeb75f1eca7e98",
+  "size": 41407557,
+  "sha256": "eb7794b4940315917b30b2d81c5a884d4e6457ea5ffeeeace03d6bdd34cbefa2",
   "chunkSize": 4194304
 }
