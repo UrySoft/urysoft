@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "app": "covery",
   "status": "published",
-  "versionCode": 4,
+  "versionCode": 16,
   "playVersionCode": 0,
-  "versionName": "1.2.0",
-  "downloadUrl": "https://urysoft.pages.dev/descargas/covery/Covery-1.2.0.apk",
-  "sha256": "8ab9c4774a6f5bf590933cf38fdc9654055e1f8a5276241af1602fe641755d0e",
+  "versionName": "1.3.2",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/covery/Covery-1.3.2.apk",
+  "sha256": "6d154b2d78cc26866ec841c7233d083eb6c1cf69ec0589539d17462f8442879c",
   "changelog": {
-    "es": "Nuevo inicio, mapa de Descubrir, tema Lavanda y más versiones musicales.",
-    "ca": "Nou inici, mapa de Descobreix, tema Lavanda i més versions musicals.",
-    "en": "New home, discovery map, lavender theme and more covers."
+    "es": "Comparte listas completas o la cola con un enlace y guarda las listas que recibas.",
+    "ca": "Comparteix llistes senceres o la cua amb un enllaç i desa les llistes que rebis.",
+    "en": "Share entire playlists or your queue with one link and save playlists you receive."
   }
 }

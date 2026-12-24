@@ -1,4 +1,4 @@
-const files = new Map([['Covery-1.0.0.apk', ['1.0.0',31618838]], ['Covery-1.1.1.apk', ['1.1.1',31640048]], ['Covery-1.2.0.apk',['1.2.0',32234163]]]);
+const files = new Map([['Covery-1.0.0.apk', ['1.0.0',31618838]], ['Covery-1.1.1.apk', ['1.1.1',31640048]], ['Covery-1.2.0.apk',['1.2.0',32234163]], ['Covery-1.3.2.apk',['1.3.2',32320561]]]);
 export async function onRequest({request,env}) {
   const name=new URL(request.url).pathname.split('/').pop();
   if(!files.has(name))return new Response(null,{status:404});
