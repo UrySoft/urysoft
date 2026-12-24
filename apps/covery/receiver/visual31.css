@@ -1,0 +1,25 @@
+.fx26 .gtLogo svg{align-self:center;margin-bottom:.5em}
+.fx26 .gtLogo a{display:block;margin-left:.42em;align-self:center;line-height:0}
+.fx26 .gtLogo .brandqr{position:static;display:block;width:.90em;height:.90em;image-rendering:pixelated}
+.fx26 .gtInner{padding-top:2em;padding-bottom:1.44em}
+.fx26 .gtTop,.fx26 .gtMeter,.fx26 .gtUpcoming{flex-shrink:0}
+.fx26 .gtBody{max-height:none}
+.fx26.integrated .gtArt{width:15.4em;height:15.4em}
+.fx26.integrated .gtRefs{margin-top:1.1em}
+.fx26 .gtMeter{margin-bottom:1.2em}
+.fx26 .viz{display:block;width:100%;height:4.7em;margin:0 0 .45em;flex:none}
+.fx26.full .viz{height:21em;margin:auto 0}
+.fx26.full .gtUpcoming,.fx26.full .gtBody{display:none}
+.fx26.full .gtMeter{margin:0}
+.fx26 .track{text-align:center;margin:0 0 .9em;font-size:1.08em;color:#d4cce2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx26 .track strong{color:white}
+.fx26.orbit .gtArt{overflow:visible;background:none;box-shadow:none}
+.fx26.orbit .gtArt>.vinyl22,.fx26.orbit .gtArt>img{border-radius:50%;transform:scale(.75)}
+.fx26.orbit .viz{position:absolute;width:17.5em;height:17.5em;left:-1.05em;top:-1.05em;margin:0}
+.fx26 .gtTitle{font-size:2.38em}
+.fx26 .gtCredit span{font-size:.64em}
+.fx26 .gtState small{margin-left:1em;font-size:.86em;color:#d9c7ff}
+
+.fx26 .viz{contain:strict;transform:none;transition:none;animation:none;min-width:0;max-width:100%}
+.fx26.orbit .viz{max-width:none}
+.fx26 .gtState{white-space:nowrap;line-height:1.2}
