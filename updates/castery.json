@@ -2,16 +2,16 @@
   "app": "castery",
   "packageName": "com.urysoft.relay",
   "status": "published",
-  "versionCode": 55,
-  "versionName": "1.3.6",
+  "versionCode": 68,
+  "versionName": "1.4.10",
   "playVersionCode": 0,
-  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.3.6.apk",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.4.10.apk",
   "notes": {
-    "ca": "Nova vista dels dos búfers amb velocitat i minuts disponibles. Preparació anticipada de Google Drive i accés a la biblioteca des del comandament.",
-    "es": "Nueva vista de los dos búferes con velocidad y minutos disponibles. Preparación anticipada de Google Drive y acceso a la biblioteca desde el mando.",
-    "en": "New live gauges show both buffer speeds and minutes in reserve. Google Drive preparation starts earlier and you can open your library from the remote."
+    "es": "Mientras se prepara el vídeo, consulta la sinopsis y el reparto en Chromecast. Los protagonistas aparecen primero. La pantalla de pausa muestra un póster más grande y dos filas de reparto.",
+    "ca": "Mentre es prepara el vídeo, consulta la sinopsi i el repartiment a Chromecast. Els protagonistes apareixen primer. La pantalla de pausa mostra un pòster més gran i dues files de repartiment.",
+    "en": "See the synopsis and cast on Chromecast while your video gets ready. Lead actors appear first. The pause screen now features a larger poster and two rows of cast members."
   },
-  "size": 41337533,
-  "sha256": "741cf14cb1f4fe8d97bc0d9d0f983dd35467b03e8abd89776f8b7f9d52226082",
+  "size": 41386741,
+  "sha256": "1b8e0a45e6684b3b0a4c0efed307b280e56af796abdaf74006eeb75f1eca7e98",
   "chunkSize": 4194304
 }
