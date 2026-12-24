@@ -31,33 +31,41 @@ function render(o){
  renderPeople(o);
 }
 const readyFaces=new Map();
+let arrival=0,painted=[];
 function acceptFace(i,name,url){
  const actor=settings.actors&&settings.actors[i];
  if(!actor||!name||actor.name!==name||i<0||i>=32||!url)return;
  const old=readyFaces.get(i);
- if(old&&old.name===name&&old.url===url)return;
+ if(old&&old.name===name&&(old.ready||old.url===url))return;
  const img=new Image(),record={img,name,url,ready:false};
  readyFaces.set(i,record);
  img.onload=()=>{
   if(readyFaces.get(i)!==record||!img.naturalWidth)return;
-  record.ready=true;renderPeople(settings);
+  record.order=++arrival;record.ready=true;renderPeople(settings);
  };
  img.onerror=()=>{if(readyFaces.get(i)===record)readyFaces.delete(i)};
  img.src=url;
 }
 function visiblePeople(o){
  return (Array.isArray(o.actors)?o.actors:[]).slice(0,32).map((actor,i)=>({actor,face:readyFaces.get(i)}))
-  .filter(x=>x.actor&&x.face&&x.face.ready&&x.face.name===x.actor.name);
+  .filter(x=>x.actor&&x.face&&x.face.ready&&x.face.name===x.actor.name).sort((a,b)=>a.face.order-b.face.order);
 }
 function renderPeople(o){
- const list=el('people');list.textContent='';
+ const list=el('people');
  const people=visiblePeople(o);
  const pages=Math.ceil(people.length/10);
  if(castPage>=pages)castPage=0;
  el('heading').textContent=heading+(pages>1?'   ·   '+(castPage+1)+' / '+pages:'');
- for(const {actor,face} of people.slice(castPage*10,castPage*10+10)){
+ const page=people.slice(castPage*10,castPage*10+10);
+ if(painted.some((face,i)=>!page[i]||page[i].face!==face)){list.textContent='';painted=[]}
+ for(const [i,{actor,face}] of page.entries()){
+  if(painted[i]===face){
+   if(face.role.textContent!==(actor.role||''))face.role.textContent=actor.role||'';
+   continue;
+  }
+  painted.push(face);
   const row=document.createElement('article'),text=document.createElement('div');
-  for(const key of ['name','role']){const label=document.createElement(key==='name'?'b':'small');label.textContent=actor[key]||'';text.appendChild(label)}
+  for(const key of ['name','role']){const label=document.createElement(key==='name'?'b':'small');label.textContent=actor[key]||'';if(key==='role')face.role=label;text.appendChild(label)}
   row.append(face.img,text);list.appendChild(row);
  }
  el('actors').hidden=!list.children.length;
@@ -107,7 +115,7 @@ function refresh(){
  el('fill').style.width=Math.min(100,t/d*100)+'%';el('left').textContent=last+'  '+clock(d-t);
 }
 manager.setMessageInterceptor(cast.framework.messages.MessageType.LOAD,req=>{
- readyFaces.clear();resetStill();announce("");
+ arrival=0;readyFaces.clear();resetStill();announce("");
  if(typeof cinema!=="undefined")cinema.load();
  const media=req.media||{};source=media.contentId||'';duration=media.duration||0;
  configure(media.customData);return req;

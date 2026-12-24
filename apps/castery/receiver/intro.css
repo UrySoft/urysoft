@@ -112,7 +112,7 @@ video:not([controls])::-webkit-media-controls-enclosure{display:none!important}
 .page3 #movie-name{top:7vh;left:29vw;font-size:1.85vw;line-height:1.15;letter-spacing:0;width:64vw;white-space:nowrap;display:block;text-overflow:ellipsis}
 .page3 #deck-tag{top:20vh;font-size:1.9vw}
 .page3 #lineup{display:grid;position:absolute;top:28vh;left:3.55vw;width:92.9vw;grid-template-columns:repeat(4,1fr);grid-auto-rows:19.2vh;gap:2.1vh 1.15vw}
-#lineup .member{display:flex;align-items:center;gap:1vw;min-width:0;padding:1.12vw;border-radius:1vw;background:rgba(7,22,39,.88);border:.08vw solid #a2dcda40;animation:appear1 .4s ease-out}
+#lineup .member{display:flex;align-items:center;gap:1vw;min-width:0;padding:1.12vw;border-radius:1vw;background:rgba(7,22,39,.88);border:.08vw solid #a2dcda40;animation:none}
 #lineup .member>div{min-width:0}
 #lineup b,#lineup small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:1.48vw;line-height:1.15;overflow-wrap:anywhere}
 #lineup small{font-size:1.15vw;color:#85e6d3;margin-top:.4vw}
