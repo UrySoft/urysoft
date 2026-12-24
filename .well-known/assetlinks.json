@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.urysoft.covery",
+      "sha256_cert_fingerprints": [
+        "3A:C5:D3:8F:22:EC:37:15:14:E6:BB:06:D3:59:F2:9B:46:CE:64:29:5C:A9:A5:E0:78:EF:8B:3E:41:D8:1C:07"
+      ]
+    }
+  }
+]

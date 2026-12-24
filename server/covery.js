@@ -1,3 +1,4 @@
+import {normalize,resolve131,landing} from './links131.js';
 import {baseline} from './covery-stats.js';
 import {json,authorize,readBody,sameOrigin,rateLimit} from './admin-common.js';
 import {folderyGoogle} from './foldery-google.js';
@@ -18,6 +19,10 @@ const schema=[
  'CREATE INDEX IF NOT EXISTS covery_owner ON covery_sessions(uid)',
  'CREATE INDEX IF NOT EXISTS covery_expire ON covery_sessions(expires)',
  'CREATE TABLE IF NOT EXISTS covery_google (hash TEXT PRIMARY KEY, challenge TEXT NOT NULL UNIQUE, subject TEXT NOT NULL, email TEXT NOT NULL, expires INTEGER NOT NULL)',
+ 'CREATE TABLE IF NOT EXISTS covery_links131 (code TEXT PRIMARY KEY,uid TEXT NOT NULL REFERENCES covery_users(id) ON DELETE CASCADE,body TEXT NOT NULL,expires INTEGER NOT NULL)',
+ 'CREATE INDEX IF NOT EXISTS covery_expiry131 ON covery_links131(expires)',
+ 'CREATE TABLE IF NOT EXISTS covery_opt131(uid TEXT PRIMARY KEY REFERENCES covery_users(id) ON DELETE CASCADE)',
+ 'CREATE TABLE IF NOT EXISTS covery_counts131(day TEXT,kind TEXT,label TEXT,total INTEGER NOT NULL,PRIMARY KEY(day,kind,label))',
  'CREATE TABLE IF NOT EXISTS covery_activity (uid TEXT NOT NULL REFERENCES covery_users(id) ON DELETE CASCADE, nonce TEXT NOT NULL, stamp INTEGER NOT NULL, kind TEXT NOT NULL, track TEXT NOT NULL, title TEXT NOT NULL, artist TEXT NOT NULL, PRIMARY KEY(uid,nonce))',
  'CREATE INDEX IF NOT EXISTS covery_recent ON covery_activity(uid,stamp DESC)',
  "UPDATE covery_schedule SET due=0 WHERE id=1 AND (lastRun IS NULL OR sources<6) AND NOT EXISTS(SELECT 1 FROM covery_catalog_migration WHERE step='pace3')",
@@ -87,7 +92,7 @@ async function checkPassword(u,input){
  for(let i=0;i<64;i++)mismatch|=test.charCodeAt(i)^actual.charCodeAt(i);
  if(!u?.verifier||mismatch)fail('credentials',403);
 }
-function profile(u){return {id:u.id,email:u.email,alias:u.alias,photo:u.photo,password:!!u.verifier,google:!!u.google,sharing:!!u.sharing,epoch:u.epoch,wiped:u.wiped}}
+function profile(u){return {id:u.id,email:u.email,alias:u.alias,photo:u.photo,password:!!u.verifier,google:!!u.google,usage:!!u.usage,sharing:!!u.sharing,epoch:u.epoch,wiped:u.wiped}}
 function expiry(persistent){return Date.now()+(persistent?90*day:day)}
 async function history(db,u){
  if(!u.sharing)return [];
@@ -108,7 +113,7 @@ async function identify(request,db){
  const token=(request.headers.get('Authorization')||'').match(/^Bearer ([a-f0-9]{64})$/)?.[1];
  if(!token)fail('expired',401);
  const key=await sha(token);
- const user=await db.prepare('SELECT u.*,s.expires,s.persistent FROM covery_users u JOIN covery_sessions s ON u.id=s.uid WHERE s.digest=? AND s.expires>?').bind(key,Date.now()).first();
+ const user=await db.prepare('SELECT u.*,EXISTS(SELECT 1 FROM covery_opt131 WHERE uid=u.id) AS usage,s.expires,s.persistent FROM covery_users u JOIN covery_sessions s ON u.id=s.uid WHERE s.digest=? AND s.expires>?').bind(key,Date.now()).first();
  if(!user)fail('expired',401);
  return {user,key};
 }
@@ -184,13 +189,18 @@ async function refreshCatalog(db){
 }
 async function controller(request,env,defer){
  const db=env.COMMENTS_DB,op=new URL(request.url).pathname.split('/').pop();
+ if((request.method==='GET'||request.method==='HEAD')&&op==='listen'){
+  const code=new URL(request.url).searchParams.get('c')||''
+  if(!/^[a-f0-9]{32}$/.test(code))return landing(request,'',null)
+  await setup(db);return landing(request,code,await resolve131(db,code))
+ }
  if(request.method!=='POST'||(request.headers.has('Origin')&&!sameOrigin(request)))fail('denied',403);
  if(!db)fail('unavailable',503);
- if(!['feed','daily','reviews','suggest','login','register','exchange','google','logout','delete','link','profile','remember','clear','sync','activity'].includes(op))fail('missing',404);
+ if(!['publish131','resolve131','metric131','feed','daily','reviews','suggest','login','register','exchange','google','logout','delete','link','profile','remember','clear','sync','activity'].includes(op))fail('missing',404);
  const b=await readBody(request,600000);
  requireValue(b&&typeof b==='object'&&!Array.isArray(b));await setup(db);
  const limited=async (scope,n,period=600000)=>{if(!await rateLimit(request,env,'covery:'+scope,n,period))fail('limit',429)};
- const find=(field,value)=>db.prepare('SELECT * FROM covery_users WHERE '+field+'=?').bind(value).first();
+ const find=(field,value)=>db.prepare('SELECT *,EXISTS(SELECT 1 FROM covery_opt131 WHERE uid=covery_users.id) AS usage FROM covery_users WHERE '+field+'=?').bind(value).first();
  if(op==='google'){
   if(!sameOrigin(request)||!env.GOOGLE_CLIENT_ID)fail('google',403);
   await limited('google',40);requireValue(proof(b.challenge));
@@ -222,6 +232,7 @@ async function controller(request,env,defer){
    const id=random().slice(0,32),now=Date.now();
    const created=await db.prepare('INSERT OR IGNORE INTO covery_users(id,email,alias,photo,google,salt,verifier,sharing,created,seen) VALUES(?,?,?,?,?,?,?,?,?,?) RETURNING *').bind(id,mail,text(b.alias??'',60),photo(b.photo??''),sub,salt,verifier,b.sharing===true?1:0,now,now).first();
    if(!created)fail('exists',409);u=created;
+   if(b.usage===true){await db.prepare('INSERT OR IGNORE INTO covery_opt131 VALUES(?)').bind(id).run();u.usage=1}
   }
   return newSession(db,u,b.remember);
  }
@@ -233,6 +244,23 @@ async function controller(request,env,defer){
   return json({seq:page.results.at(-1)?.seq||0,items:page.results.map(r=>JSON.parse(r.body))})
  }
  const {user:u,key}=await identify(request,db);
+ if(op==='publish131'){
+  await limited('publish131',80)
+  const data=normalize(b);requireValue(data)
+  const code=random().slice(0,32)
+  await db.batch([db.prepare('DELETE FROM covery_links131 WHERE expires<?').bind(Date.now()),db.prepare('INSERT INTO covery_links131 VALUES(?,?,?,?)').bind(code,u.id,JSON.stringify(data),Date.now()+90*day)])
+  return json({code})
+ }
+ if(op==='resolve131')return json({item:await resolve131(db,b.code)})
+ if(op==='metric131'){
+  if(!u.usage)return json({skipped:true})
+  const kind=b.kind
+  requireValue(['menu','open','install','listen','cast','effect','feature','genre','play','artist'].includes(kind))
+  const label=text(b.label||'',120)
+  if(kind==='effect')requireValue(/^(?:[1-9]|[1-9][0-9]|100)$/.test(label))
+  await db.prepare('INSERT INTO covery_counts131(day,kind,label,total) SELECT ?,?,?,1 WHERE EXISTS(SELECT 1 FROM covery_opt131 WHERE uid=?) ON CONFLICT(day,kind,label) DO UPDATE SET total=total+1').bind(new Date().toISOString().slice(0,10),kind,label,u.id).run()
+  return json({ok:true})
+ }
  if(op==='suggest'){
   await limited('suggest',25);
   requireValue(track(b.track));
@@ -266,10 +294,11 @@ async function controller(request,env,defer){
    const t=await googleTicket(db,b);
    if(!u.google||t.subject!==u.google)fail('different',403);
   }else await checkPassword(u,b.proof);
-  await db.batch([q("DELETE FROM covery_edits WHERE uid=? AND status!='accepted'",u.id),q('UPDATE covery_edits SET uid=NULL,old=NULL,proposal=NULL WHERE uid=?',u.id),q('DELETE FROM covery_activity WHERE uid=?',u.id),q('DELETE FROM covery_sessions WHERE uid=?',u.id),q('DELETE FROM covery_google WHERE subject=? OR email=?',u.google,u.email),q('DELETE FROM covery_users WHERE id=?',u.id)]);
+  await db.batch([q('DELETE FROM covery_links131 WHERE uid=?',u.id),q('DELETE FROM covery_opt131 WHERE uid=?',u.id),q("DELETE FROM covery_edits WHERE uid=? AND status!='accepted'",u.id),q('UPDATE covery_edits SET uid=NULL,old=NULL,proposal=NULL WHERE uid=?',u.id),q('DELETE FROM covery_activity WHERE uid=?',u.id),q('DELETE FROM covery_sessions WHERE uid=?',u.id),q('DELETE FROM covery_google WHERE subject=? OR email=?',u.google,u.email),q('DELETE FROM covery_users WHERE id=?',u.id)]);
   return json({deleted:true});
  }
  if(op==='profile'){
+  if(typeof b.usage==='boolean')await q(b.usage?'INSERT OR IGNORE INTO covery_opt131 VALUES(?)':'DELETE FROM covery_opt131 WHERE uid=?',u.id).run();
   const sets=[],values=[];
   for(const [k,fn] of Object.entries({photo,alias:s=>text(s,60)})){
    if(Object.hasOwn(b,k)){sets.push(k+'=?');values.push(fn(b[k]))}
@@ -301,7 +330,7 @@ async function controller(request,env,defer){
    if(bytes(next).length>480000)fail('size',413);
    const fresh=await q('UPDATE covery_users SET music=?,revision=revision+1,seen=? WHERE id=? AND revision=? RETURNING *',next,Date.now(),u.id,Number.isSafeInteger(b.revision)?b.revision:-1).first();
    if(!fresh)return json({conflict:true,...await snapshot(db,await find('id',u.id))});
-   return json(await snapshot(db,fresh));
+   return json(await snapshot(db,{...fresh,usage:u.usage}));
   }
   const ops=[];
   if(u.persistent&&u.expires<Date.now()+80*day)ops.push(q('UPDATE covery_sessions SET expires=? WHERE digest=?',expiry(true),key));
@@ -319,6 +348,11 @@ export async function coveryAdmin({request,env}){
   if((request.method!=='GET'&&(request.method!=='POST'||!sameOrigin(request)))||!await authorize(request,env))fail('unauthorized',401);
   const db=env.COMMENTS_DB;await setup(db);
   const params=request.method==='POST'?new URLSearchParams(await readBody(request,5000)):new URL(request.url).searchParams,id=params.get('id'),page=Math.min(100000,Math.max(0,parseInt(params.get('page'),10)||0));
+  if(params.get('metrics')==='1'){
+   const since=new Date(Date.now()-29*day).toISOString().slice(0,10)
+   const rows=await db.prepare('WITH totals AS (SELECT kind,label,SUM(total) AS n FROM covery_counts131 WHERE day>=? GROUP BY kind,label), ranks AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY kind ORDER BY n DESC,label) AS pos,SUM(n) OVER(PARTITION BY kind) AS overall FROM totals) SELECT * FROM ranks WHERE pos<=15 ORDER BY kind,pos').bind(since).all()
+   return json({rows:rows.results})
+  }
   if(params.get('catalog')==='1'){
    if(params.get('decision')){
     requireValue(request.method==='POST');
@@ -347,3 +381,4 @@ export async function coveryAdmin({request,env}){
   return json({total:count.n,users:rows.results});
  }catch(e){return errorResponse(e)}
 }
+

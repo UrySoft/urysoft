@@ -13,7 +13,7 @@ async function request(path,method='GET',body){
  const r=await fetch('/api/admin/'+path,{method,headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const data=await r.json();if(token!==session)throw Error('Sesión cerrada.');if(!r.ok){if(r.status===401)signOut();throw Error(data.error||'No se pudo completar la operación.')}return data;
 }
-import { coveryPanel } from './covery.js?v=120';
+import { coveryPanel } from './covery.js?v=131';
 const musicAccounts=coveryPanel(request);
 const moderationQueue=appReportQueue(request);
 function message(s){$('#status').textContent=s}
@@ -120,3 +120,4 @@ window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setT
 function signOut(){musicAccounts.clear();seoGeneration++;moderationQueue.clear();clearTimeout(expiryTimer);token='';analytics=null;currentComment=null;analyticsGeneration++;operationsGeneration++;auditGeneration++;auditCursor=null;$('#editor').close();$('#date-filter').reset();setRange(30);$('#analytics-country').replaceChildren(new Option('Todos',''));for(const id of ['range-caption','started','chart-caption','pending-badge','report-badge'])$('#'+id).textContent='';view('overview');$('#app').hidden=true;$('#logout').hidden=true;$('#login').hidden=false;for(const id of ['comment-list','report-list','editor-history','editor-reports','analytics-tables','performance','catalog-destinations','kpis','moderation-kpis','trend','insights','seo-results','analytics-kpis','analytics-chart','chart-table','service-results','release-results','audit-list'])$('#'+id).replaceChildren();globalThis.google?.accounts.id.disableAutoSelect();message('Sesión cerrada.')}
 $('#logout').onclick=signOut;
 async function setupGoogle(){try{const r=await fetch('/api/comments/config'),config=await r.json();if(!r.ok||!config.googleClientId)throw Error();await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=resolve;s.onerror=reject;document.head.append(s)});google.accounts.id.initialize({client_id:config.googleClientId,auto_select:false,callback:async response=>{token=response.credential;try{await request('summary');const payload=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));expiryTimer=setTimeout(signOut,Math.max(0,payload.exp*1000-Date.now()));$('#login').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;await refresh()}catch(e){token='';message(e.message)}}});google.accounts.id.renderButton($('#google-login'),{type:'standard',theme:'outline',size:'large',text:'signin_with'});}catch{message('El acceso con Google no está disponible. Inténtalo más tarde.')}}setupGoogle();
+

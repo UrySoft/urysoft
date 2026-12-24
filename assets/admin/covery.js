@@ -12,7 +12,7 @@ export function coveryPanel(request){
   try{
    const data=await request('covery','POST',account?{id:account.id,page:offset}:{q:term,page:offset});
    if(g!==generation)return;
-   box.append(action("Catálogo y sugerencias",()=>catalog()));const table=make('table'),head=table.createTHead().insertRow(),body=table.createTBody();
+   box.append(action("Catálogo y sugerencias",()=>catalog()),action("Enlaces y uso",metrics131));const table=make('table'),head=table.createTHead().insertRow(),body=table.createTBody();
    const labels=account?['Fecha','Acción','Tema','Intérprete']:['Cuenta','Registro','Último uso','Actividad compartida','Escuchas'];
    for(const s of labels)head.append(make('th',s));
    const row=cells=>{const tr=body.insertRow();for(const cell of cells)tr.insertCell().append(cell instanceof Node?cell:String(cell))};
@@ -68,6 +68,24 @@ export function coveryPanel(request){
    if(data.more)box.append(action('Siguiente',()=>catalog(page+1)))
   }catch{if(g===generation)status.textContent='No se pudo completar. Revisa los campos y actualiza la lista.'}
  }
+ async function metrics131(){
+  const g=++generation,box=el('data'),status=el('status')
+  box.replaceChildren(action('Volver a las cuentas',()=>render(null,page)))
+  status.textContent='Cargando…'
+  try{
+   const data=await request('covery','POST',{metrics:'1'})
+   if(g!==generation)return
+   status.textContent='Últimos 30 días · Solo cuentas que aceptaron estadísticas de uso'
+   box.append(make('p','Se cuentan acciones, no personas. Abrir el menú no confirma un envío. Las aperturas se cuentan al recuperar el enlace en Covery.'))
+   const labels={menu:'Menús de compartir abiertos',open:'Enlaces abiertos en Covery',install:'Primeras aperturas desde Google Play con enlace',listen:'Escuchas iniciadas desde enlaces',play:'Pistas reproducidas',artist:'Intérpretes',genre:'Estilos musicales',cast:'Reproducciones en Chromecast',effect:'Visualizaciones seleccionadas',feature:'Secciones abiertas'}
+   for(const [k,name] of Object.entries(labels)){
+    const rows=data.rows.filter(r=>r.kind===k)
+    box.append(make('h3',name+' · '+(rows[0]?.overall||0)))
+    for(const r of rows)box.append(make('p',(r.label||'Covery')+' · '+r.n))
+   }
+  }catch{if(g===generation)status.textContent='No se pudieron cargar las estadísticas'}
+ }
  el('filter').onsubmit=e=>{e.preventDefault();term=el('search').value.trim();render()};
  return {load:()=>render(null,page),clear};
 }
+
