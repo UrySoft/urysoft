@@ -2,6 +2,9 @@
 // Castery presentation v2, compatible with v1. A LOAD always has priority over late status messages.
 const cinema=(()=>{
  const get=id=>document.getElementById(id),root=get('cinema'),art=get('scene-art');
+ const portraits=new Map();
+ function reveal(){root.className=root.className.replace(' waiting-face','')}
+
  const clamp=x=>Math.max(0,Math.min(1,Number(x)||0));
  let job='',owner='',seq=0,timer,loading=false,finished=[];
  let serial=-1,modern=false,groupKey='',faces=[],piece=null,remote='',full=false,rev=0;
@@ -47,8 +50,12 @@ const cinema=(()=>{
    card.className='member';name.textContent=String(person&&person.name||'').slice(0,54);
    role.textContent=String(person&&person.role||'').slice(0,58);
    initial.textContent=name.textContent.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('');
-   image.hidden=true;image.onload=()=>{if(groupKey===signature){image.hidden=false;initial.hidden=true}};
-   if(person&&remoteImage(person.photo))image.src=person.photo;
+   card.hidden=true;image.hidden=true;image.onload=()=>{if(groupKey===signature&&job===o.id){
+    portraits.set(name.textContent,image.src);card.hidden=false;image.hidden=false;initial.hidden=true;
+    if(serial===o.serial)reveal();
+   }};
+   if(portraits.has(name.textContent))image.src=portraits.get(name.textContent);
+   else if(person&&remoteImage(person.photo))image.src=person.photo;
    faces.push(image);copy.append(name,role);card.append(image,initial,copy);target.appendChild(card);
   }
  }
@@ -71,6 +78,19 @@ const cinema=(()=>{
    const picture=get('portrait');picture.hidden=true;picture.onload=null;picture.removeAttribute('src');
    get('deck-panel').className=serial%2?'odd':'even';
   }
+  if(o.mode===3&&!faces.some(img=>!img.hidden))root.className+=' waiting-face';
+  if(o.mode===2){
+   const pic=get('portrait');
+   if(pic.hidden){
+    root.className+=' waiting-face';
+    const url=portraits.get(o.actor)||(remoteImage(o.actorPhoto)?o.actorPhoto:'');
+    if(url&&changed){
+     pic.onload=()=>{if(job===o.id&&serial===o.serial&&!loading){pic.hidden=false;reveal()}};
+     pic.src=url;
+    }
+   }
+  }
+  set('actor-dates',o.dates);
   set('movie-name',o.title);set('movie-spec',o.details);
   const title=get('movie-name');
   title.style.fontSize=o.mode>=2?'':title.textContent.length>40?'3.34vw':'';
@@ -97,7 +117,7 @@ const cinema=(()=>{
   }
  }
  function clear(){
-  serial=-1;modern=false;groupKey='';faces=[];piece=null;remote='';full=false;rev=0;
+  portraits.clear();serial=-1;modern=false;groupKey='';faces=[];piece=null;remote='';full=false;rev=0;
   if(get('lineup'))get('lineup').textContent='';
   if(get('deck')){
    get('deck').hidden=true;
@@ -142,14 +162,15 @@ const cinema=(()=>{
       o.jpeg.length>23336||!/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(o.jpeg))return false;
    if(o.slot===0&&full)return true;
    if(o.slot>=5){
-    if(o.serial!==serial||root.className!=='feature page3'||!faces[o.slot-5])return false;
+    if(o.serial!==serial||!root.className.startsWith('feature page3')||!faces[o.slot-5])return false;
     faces[o.slot-5].src='data:image/jpeg;base64,'+o.jpeg;return true;
    }
-   if(o.slot===4&&(!modern||o.serial!==serial||root.className!=='feature page2'))return false;
+   if(o.slot===4&&(!modern||o.serial!==serial||!root.className.startsWith('feature page2')))return false;
    const img=o.slot===4?get('portrait'):o.slot===0?art:get('star-img'+(o.slot-1));
    img.onload=()=>{
     if(job!==o.id||o.slot===4&&o.serial!==serial)return;
     if(img===art)art.className=img.naturalWidth<img.naturalHeight?'poster':'';
+    if(o.slot===4){if(loading)return;reveal();portraits.set(get('actor-name').textContent,img.src)}
     img.hidden=false;
    };
    img.src='data:image/jpeg;base64,'+o.jpeg;
