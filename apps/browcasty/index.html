@@ -1,0 +1,75 @@
+<!doctype html><html lang="es" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrowCasty | Navega por internet en la tele con Chromecast y usa el móvil como panel táctil.</title><link rel="canonical" href="https://urysoft.pages.dev/apps/browcasty/">
+<meta name="description" content="Navega por internet en la tele con Chromecast y usa el móvil como panel táctil.">
+<meta property="og:image" content="https://urysoft.pages.dev/apps/browcasty/icon.png"><meta property="og:title" content="BrowCasty | Navega por internet en la tele con Chromecast y usa el móvil como panel táctil."><meta property="og:type" content="website">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="/assets/apps/app-page.css"><link rel="stylesheet" href="/assets/brand/site-header.css">
+<style>
+.section-links{margin-top:14px}
+*{box-sizing:border-box}html{--browcastyBg:#08131c;--browcastyPanel:#112533;--browcastyInk:#f0f7f8;--browcastyAccent:#65efd0;--browcastyMinor:#bbd1da;color-scheme:dark}html[data-theme=light]{--browcastyBg:#e2ebe9;--browcastyPanel:#f2f7f6;--browcastyInk:#153337;--browcastyAccent:#026a5d;--browcastyMinor:#335356;color-scheme:light}
+body{margin:0;font:17px/1.53 system-ui;background:var(--browcastyBg);color:var(--browcastyInk)}.wrap{width:min(1120px,92%);margin:auto}.bar,.controls{display:flex;align-items:center;gap:14px}.bar{justify-content:space-between;padding:14px 0}.brand-image{max-width:29vw;height:auto}.control{padding:9px;border-radius:12px}a{color:inherit}main{padding:30px 0 64px}
+:root{--muted:var(--browcastyMinor);--line:#829da442;--text:var(--browcastyInk)}
+main section[id],details{scroll-margin-top:90px;margin:36px 0}
+h2{font-size:clamp(25px,3.8vw,36px);line-height:1.15;letter-spacing:-.03em;margin:0 0 18px}
+.app-hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:4%;padding:22px 0}
+.product-tagline{color:var(--browcastyAccent)}.jump{display:flex;flex-wrap:wrap;gap:12px}
+.jump>a:not(.play-store-badge){font-size:15px;font-weight:650;text-decoration:none;padding:10px 16px;border-radius:12px;border:1px solid var(--line);display:inline-flex;align-items:center;min-height:44px;background:var(--browcastyPanel)}.jump .play-store-badge{align-self:center;max-width:100%}.jump a:focus-visible,button.arrow29:focus-visible{outline:2px solid var(--browcastyAccent);outline-offset:3px}
+
+.stack{display:grid;place-items:center;position:relative;background:radial-gradient(ellipse,#20bead40,transparent 71%);padding:10px 0}
+.stack img{grid-area:1/1;width:42%;height:auto;border-radius:10% / 5%;border:3px solid #334956;box-shadow:0 13px 20px #0004}
+.stack img:first-child{transform:translateX(-55%) rotate(-9deg) scale(.84)}
+.stack img:nth-child(2){transform:translateX(55%) rotate(9deg) scale(.84)}
+.stack img:last-child{z-index:1}
+.panel,details{background:var(--browcastyPanel);border-radius:20px;padding:22px}
+.panel h3{margin:0 0 8px;font-size:20px}.panel p,small{margin:0;color:var(--muted)}
+.story29{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.story29 figure{margin:0;overflow:hidden;border-radius:16px;background:var(--browcastyPanel)}
+.story29 i{display:block;aspect-ratio:1;background:url(comic.webp) var(--x) var(--y)/300% 200% no-repeat}
+.story29 figcaption{padding:14px 18px;font-size:16px;line-height:1.4;font-weight:600}
+#gallery .screens{display:flex;overflow-x:auto;gap:16px;scroll-snap-type:x mandatory;padding:5px 0 12px;scrollbar-color:var(--browcastyAccent) var(--browcastyPanel)}
+#gallery figure{flex:0 0 calc((100% - 64px)/5);margin:0;scroll-snap-align:start}
+#gallery img{width:100%;height:auto;aspect-ratio:9/16}
+#gallery figcaption{color:var(--browcastyMinor);padding:10px 0}
+#gallery a{display:block;overflow:hidden;border:1px solid var(--line);border-radius:17px}
+.gHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}.gHead h2{margin:0 auto 0 0}
+button.arrow29{border:1px solid var(--line);font-size:21px;color:var(--browcastyAccent);background:var(--browcastyPanel);border-radius:50%;width:44px;height:44px;cursor:pointer;flex:none}
+summary{cursor:pointer;font-size:18px;font-weight:650}summary::marker{color:var(--browcastyAccent)}
+details h2{font-size:22px;margin-top:24px}details .panel{padding:0}details strong{display:block;margin-bottom:10px}details b{color:var(--browcastyAccent)}details small{display:block;margin-top:17px}
+@media(min-width:901px){.features29{display:grid;grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){#gallery figure{flex-basis:31%}.story29{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.app-hero{grid-template-columns:1fr;gap:18px}.stack{width:min(94%,380px);margin:auto}.product-identity .product-name{font-size:clamp(34px,10vw,46px)}.product-identity .product-icon{width:70px;height:70px}.product-identity{gap:14px}.story29{gap:10px}.story29 figcaption{padding:10px;font-size:14px}.jump>a:not(.play-store-badge){padding:10px 14px}#gallery figure{flex-basis:58%}.bar,.controls{gap:6px}}
+@media(max-width:370px){.story29{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="/assets/apps/feature-guide.css"><link rel="stylesheet" href="/assets/brand/google-play-badge.css">
+<meta property="og:description" content="Navega por internet en la tele con Chromecast y usa el móvil como panel táctil.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "BrowCasty", "operatingSystem": "Android", "applicationCategory": "BrowserApplication", "softwareVersion": "0.16.2", "downloadUrl": "https://urysoft.pages.dev/descargas/browcasty/BrowCasty-0.16.2.apk"}</script>
+</head><body data-app="browcasty"><header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/"><img class="brand-image" src="/assets/brand/logo-header-approved.svg" alt="UrySoft" width="240" height="66"></a>
+      <a href="/#apps" data-copy="apps">Todas las aplicaciones</a>
+      <div class="controls">
+        <select id="language" class="control" aria-label="Idioma / Llengua / Language">
+          <option value="es">ES</option>
+          <option value="ca">CA</option>
+          <option value="en">EN</option>
+        </select>
+        <button id="theme" class="control" type="button" aria-label="Cambiar tema">☀</button>
+      </div>
+    </div>
+  </header><main class="wrap">
+<a href="/#apps" class="mobile-back" data-back></a>
+<section class="app-hero"><div><div class="product-identity"><img class="product-icon" src="icon.png" alt=""><div><h1 class="product-name">BrowCasty</h1><p class="product-version">Android · <span id="state"></span></p></div></div>
+<p class="product-tagline" id="tagline">Internet en la tele, el sofá para dos</p><p class="lead" id="intro">¿Otra vez pasando el móvil para enseñar una ruta? Abre el mapa en la tele con Chromecast. Mueve el cursor con el móvil y deja que tu perro elija el paseo.</p><div class="jump"><a class="primary" id="direct" download href="https://urysoft.pages.dev/descargas/browcasty/BrowCasty-0.16.2.apk">Descargar para Android</a></div><div class="jump section-links"><a href="#gallery" data-label="1"></a><a href="#comic" data-label="0"></a></div><p id="requirements" class="product-version"></p></div>
+<a class="stack" href="#gallery" aria-labelledby="galleryTitle"><img src="screens/es0.webp" alt=""><img src="screens/es3.webp" alt=""><img src="screens/es1.webp" alt=""></a></section>
+
+<section id="gallery"><div class="gHead"><h2 id="galleryTitle" data-label="9"></h2><button class="arrow29" id="prev29">←</button><button class="arrow29" id="next29">→</button></div><div class="screens"><figure><a href="screens/es0.webp" aria-labelledby="shot0"><img width="675" height="1200" loading="lazy" src="screens/es0.webp" alt=""></a><figcaption id="shot0" data-label="10"></figcaption></figure><figure><a href="screens/es1.webp" aria-labelledby="shot1"><img width="675" height="1200" loading="lazy" src="screens/es1.webp" alt=""></a><figcaption id="shot1" data-label="11"></figcaption></figure><figure><a href="screens/es2.webp" aria-labelledby="shot2"><img width="675" height="1200" loading="lazy" src="screens/es2.webp" alt=""></a><figcaption id="shot2" data-label="12"></figcaption></figure><figure><a href="screens/es3.webp" aria-labelledby="shot3"><img width="675" height="1200" loading="lazy" src="screens/es3.webp" alt=""></a><figcaption id="shot3" data-label="13"></figcaption></figure><figure><a href="screens/es4.webp" aria-labelledby="shot4"><img width="675" height="1200" loading="lazy" src="screens/es4.webp" alt=""></a><figcaption id="shot4" data-label="14"></figcaption></figure><figure><a href="screens/es5.webp" aria-labelledby="shot5"><img width="675" height="1200" loading="lazy" src="screens/es5.webp" alt=""></a><figcaption id="shot5" data-label="15"></figcaption></figure><figure><a href="screens/es6.webp" aria-labelledby="shot6"><img width="675" height="1200" loading="lazy" src="screens/es6.webp" alt=""></a><figcaption id="shot6" data-label="16"></figcaption></figure></div></section>
+<section class="content-columns features29"><article class="panel"><h3 id="first"></h3><p id="source"></p></article><article class="panel"><h3 id="second"></h3><p id="sound"></p></article><article class="panel"><h3 id="third"></h3><p id="ai"></p></article></section>
+<section class="urysoft-feature-guide">
+<article lang="es"><h2>Cómo navegar desde el sofá</h2><p>Pulsa Enviar a Chromecast y elige tu televisor. Si se abre Google Home, inicia el envío y selecciona «Una aplicación» y BrowCasty en Android. Vuelve a BrowCasty para usar el panel. Si se solicita, permite mostrarlo sobre otras aplicaciones.</p><p>Necesitas un dispositivo compatible con el envío de una sola aplicación o una pantalla independiente. El envío y la calidad dependen del equipo. Algunas páginas bloquean el acceso con Google o el contenido protegido. La detección automática del idioma depende del servicio de voz de Android.</p></article>
+<article lang="ca"><h2>Com navegar des del sofà</h2><p>Toca Envia a Chromecast i tria el televisor. Si s’obre Google Home, inicia l’enviament i selecciona «Una aplicació» i BrowCasty a Android. Torna a BrowCasty per fer servir el tauler. Si cal, permet que es mostri sobre altres aplicacions.</p><p>Cal un dispositiu compatible amb l’enviament d’una sola aplicació o una pantalla independent. L’enviament i la qualitat depenen de l’equip. Algunes pàgines bloquegen l’accés amb Google o el contingut protegit. La detecció automàtica de l’idioma depèn del servei de veu d’Android.</p></article>
+<article lang="en"><h2>How to browse from the sofa</h2><p>Tap Cast and pick your TV. If Google Home opens, start sharing and select “One app” and BrowCasty in Android. Return to BrowCasty to use the touchpad. Allow it to appear over other apps if prompted.</p><p>Requires single-app sharing or a separate display. Casting and picture quality depend on your devices. Some sites block Google sign-in or protected content. Automatic language switching depends on your Android speech service.</p></article>
+</section>
+<section id="comic"><h2 data-label="2"></h2><div class="story29"><figure><i style="--x:0%;--y:0%" role="img" data-desc="0"></i><figcaption data-label="3"></figcaption></figure><figure><i style="--x:50%;--y:0%" role="img" data-desc="1"></i><figcaption data-label="4"></figcaption></figure><figure><i style="--x:100%;--y:0%" role="img" data-desc="2"></i><figcaption data-label="5"></figcaption></figure><figure><i style="--x:0%;--y:100%" role="img" data-desc="3"></i><figcaption data-label="6"></figcaption></figure><figure><i style="--x:50%;--y:100%" role="img" data-desc="4"></i><figcaption data-label="7"></figcaption></figure><figure><i style="--x:100%;--y:100%" role="img" data-desc="5"></i><figcaption data-label="8"></figcaption></figure></div></section>
+<a href="privacy/" id="policy">Privacidad y soporte</a>
+
+</main>
+<script src="./copy.js?v=0162"></script><script type="module" src="/assets/site-insights.js?v=coverage3"></script></body></html>
