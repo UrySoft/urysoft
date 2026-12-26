@@ -11,15 +11,16 @@ body{margin:0;font:17px/1.53 system-ui;background:var(--browcastyBg);color:var(-
 :root{--muted:var(--browcastyMinor);--line:#829da442;--text:var(--browcastyInk)}
 main section[id],details{scroll-margin-top:90px;margin:36px 0}
 h2{font-size:clamp(25px,3.8vw,36px);line-height:1.15;letter-spacing:-.03em;margin:0 0 18px}
-.app-hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:4%;padding:22px 0}
+.app-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:4%;padding:22px 0}
 .product-tagline{color:var(--browcastyAccent)}.jump{display:flex;flex-wrap:wrap;gap:12px}
 .jump>a:not(.play-store-badge){font-size:15px;font-weight:650;text-decoration:none;padding:10px 16px;border-radius:12px;border:1px solid var(--line);display:inline-flex;align-items:center;min-height:44px;background:var(--browcastyPanel)}.jump .play-store-badge{align-self:center;max-width:100%}.jump a:focus-visible,button.arrow29:focus-visible{outline:2px solid var(--browcastyAccent);outline-offset:3px}
 
-.stack{display:grid;place-items:center;position:relative;background:radial-gradient(ellipse,#20bead40,transparent 71%);padding:10px 0}
-.stack img{grid-area:1/1;width:42%;height:auto;border-radius:10% / 5%;border:3px solid #334956;box-shadow:0 13px 20px #0004}
-.stack img:first-child{transform:translateX(-55%) rotate(-9deg) scale(.84)}
-.stack img:nth-child(2){transform:translateX(55%) rotate(9deg) scale(.84)}
-.stack img:last-child{z-index:1}
+.tv-demo{min-width:0;position:relative;display:block;width:100%;margin:0;isolation:isolate;background:radial-gradient(ellipse,#20bead32,transparent 71%);text-decoration:none}
+.tv-demo .tv{display:block;width:100%;height:auto}
+.tv-demo .phone{position:absolute;top:34%;right:2%;width:25%;height:auto;border-radius:12% / 7%;border:clamp(3px,.4vw,5px) solid #49556e;box-shadow:0 12px 25px #0005,0 0 0 2px #15192a}
+.tv-demo figcaption{position:absolute;bottom:4%;right:29%;display:flex;align-items:center;gap:8px;font-size:clamp(12px,1.3vw,16px);color:var(--browcastyAccent);font-weight:650;line-height:1.15}
+.tv-demo svg{width:clamp(35px,5vw,62px);height:auto}
+@media(max-width:720px){.app-hero>div:first-child{display:contents}.app-hero .product-identity{order:-3}.app-hero .product-tagline{order:-2;margin:0}.app-hero .tv-demo{order:-1;max-width:470px;margin:auto}.app-hero .lead,.app-hero .section-links,.app-hero #requirements{margin:0}}
 .panel,details{background:var(--browcastyPanel);border-radius:20px;padding:22px}
 .panel h3{margin:0 0 8px;font-size:20px}.panel p,small{margin:0;color:var(--muted)}
 .story29{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
@@ -37,7 +38,7 @@ summary{cursor:pointer;font-size:18px;font-weight:650}summary::marker{color:var(
 details h2{font-size:22px;margin-top:24px}details .panel{padding:0}details strong{display:block;margin-bottom:10px}details b{color:var(--browcastyAccent)}details small{display:block;margin-top:17px}
 @media(min-width:901px){.features29{display:grid;grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){#gallery figure{flex-basis:31%}.story29{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:720px){.app-hero{grid-template-columns:1fr;gap:18px}.stack{width:min(94%,380px);margin:auto}.product-identity .product-name{font-size:clamp(34px,10vw,46px)}.product-identity .product-icon{width:70px;height:70px}.product-identity{gap:14px}.story29{gap:10px}.story29 figcaption{padding:10px;font-size:14px}.jump>a:not(.play-store-badge){padding:10px 14px}#gallery figure{flex-basis:58%}.bar,.controls{gap:6px}}
+@media(max-width:720px){.app-hero{grid-template-columns:1fr;gap:18px}.product-identity .product-name{font-size:clamp(34px,10vw,46px)}.product-identity .product-icon{width:70px;height:70px}.product-identity{gap:14px}.story29{gap:10px}.story29 figcaption{padding:10px;font-size:14px}.jump>a:not(.play-store-badge){padding:10px 14px}#gallery figure{flex-basis:58%}.bar,.controls{gap:6px}}
 @media(max-width:370px){.story29{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="/assets/apps/feature-guide.css"><link rel="stylesheet" href="/assets/brand/google-play-badge.css">
 <meta property="og:description" content="Navega por internet en la tele con Chromecast y usa el móvil como panel táctil.">
@@ -58,8 +59,8 @@ details h2{font-size:22px;margin-top:24px}details .panel{padding:0}details stron
   </header><main class="wrap">
 <a href="/#apps" class="mobile-back" data-back></a>
 <section class="app-hero"><div><div class="product-identity"><img class="product-icon" src="icon.png" alt=""><div><h1 class="product-name">BrowCasty</h1><p class="product-version">Android · <span id="state"></span></p></div></div>
-<p class="product-tagline" id="tagline">Internet en la tele, el sofá para dos</p><p class="lead" id="intro">¿Otra vez pasando el móvil para enseñar una ruta? Abre el mapa en la tele con Chromecast. Mueve el cursor con el móvil y deja que tu perro elija el paseo.</p><div class="jump"><a class="primary" id="direct" download href="https://urysoft.pages.dev/descargas/browcasty/BrowCasty-0.16.2.apk">Descargar para Android</a></div><div class="jump section-links"><a href="#gallery" data-label="1"></a><a href="#comic" data-label="0"></a></div><p id="requirements" class="product-version"></p></div>
-<a class="stack" href="#gallery" aria-labelledby="galleryTitle"><img src="screens/es0.webp" alt=""><img src="screens/es3.webp" alt=""><img src="screens/es1.webp" alt=""></a></section>
+<p class="product-tagline" id="tagline">La web en la tele. El móvil es el mando.</p><p class="lead" id="intro">Conecta BrowCasty a tu televisor con Chromecast. La página se ve solo en la tele. Desliza el dedo por el móvil para mover el cursor, toca para hacer clic y usa el teclado para buscar.</p><div class="jump"><a class="primary" id="direct" download href="https://urysoft.pages.dev/descargas/browcasty/BrowCasty-0.16.2.apk">Descargar para Android</a></div><div class="jump section-links"><a href="#gallery" data-label="1"></a><a href="#comic" data-label="0"></a></div><p id="requirements" class="product-version"></p></div>
+<figure class="tv-demo" role="img" aria-label="Un mapa de Barcelona en el televisor y el panel táctil de BrowCasty en el móvil."><img class="tv" src="television.svg" alt="" width="960" height="650" fetchpriority="high"><img class="phone" src="screens/es1.webp" width="675" height="1200" alt=""><figcaption><span id="gesture">Desliza el dedo aquí</span><svg viewBox="0 0 66 23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19Q35 21 62 4M49 3L63 3L59 16"/></svg></figcaption></figure></section>
 
 <section id="gallery"><div class="gHead"><h2 id="galleryTitle" data-label="9"></h2><button class="arrow29" id="prev29">←</button><button class="arrow29" id="next29">→</button></div><div class="screens"><figure><a href="screens/es0.webp" aria-labelledby="shot0"><img width="675" height="1200" loading="lazy" src="screens/es0.webp" alt=""></a><figcaption id="shot0" data-label="10"></figcaption></figure><figure><a href="screens/es1.webp" aria-labelledby="shot1"><img width="675" height="1200" loading="lazy" src="screens/es1.webp" alt=""></a><figcaption id="shot1" data-label="11"></figcaption></figure><figure><a href="screens/es2.webp" aria-labelledby="shot2"><img width="675" height="1200" loading="lazy" src="screens/es2.webp" alt=""></a><figcaption id="shot2" data-label="12"></figcaption></figure><figure><a href="screens/es3.webp" aria-labelledby="shot3"><img width="675" height="1200" loading="lazy" src="screens/es3.webp" alt=""></a><figcaption id="shot3" data-label="13"></figcaption></figure><figure><a href="screens/es4.webp" aria-labelledby="shot4"><img width="675" height="1200" loading="lazy" src="screens/es4.webp" alt=""></a><figcaption id="shot4" data-label="14"></figcaption></figure><figure><a href="screens/es5.webp" aria-labelledby="shot5"><img width="675" height="1200" loading="lazy" src="screens/es5.webp" alt=""></a><figcaption id="shot5" data-label="15"></figcaption></figure><figure><a href="screens/es6.webp" aria-labelledby="shot6"><img width="675" height="1200" loading="lazy" src="screens/es6.webp" alt=""></a><figcaption id="shot6" data-label="16"></figcaption></figure></div></section>
 <section class="content-columns features29"><article class="panel"><h3 id="first"></h3><p id="source"></p></article><article class="panel"><h3 id="second"></h3><p id="sound"></p></article><article class="panel"><h3 id="third"></h3><p id="ai"></p></article></section>
@@ -72,4 +73,4 @@ details h2{font-size:22px;margin-top:24px}details .panel{padding:0}details stron
 <a href="privacy/" id="policy">Privacidad y soporte</a>
 
 </main>
-<script src="./copy.js?v=dark-default-1"></script><script type="module" src="/assets/site-insights.js?v=coverage3"></script></body></html>
+<script src="./copy.js?v=tv-remote-1"></script><script type="module" src="/assets/site-insights.js?v=coverage3"></script></body></html>

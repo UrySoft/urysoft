@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 650">
+<defs>
+<pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-27)">
+<rect width="46" height="46" fill="#fffdf7"/><path d="M9 3H37L43 9V37L37 43H9L3 37V9Z" fill="#e2e4e9"/><rect x="11" y="11" width="24" height="24" rx="4" fill="#eef0f4"/></pattern>
+<clipPath id="screen"><rect x="27" y="29" width="832" height="468" rx="5"/></clipPath>
+<linearGradient id="frame" x2=".8" y2="1"><stop stop-color="#8998ad"/><stop offset=".27" stop-color="#333d50"/><stop offset=".68" stop-color="#192536"/><stop offset="1" stop-color="#607487"/></linearGradient>
+<linearGradient id="sea" x2=".5" y2="1"><stop stop-color="#96dcff"/><stop offset="1" stop-color="#4ab7df"/></linearGradient>
+<path id="roads" d="M-20 394L795 -24M-30 187L885 230M220 -12L532 540M540 -10L780 440M100 505L562 264L884 97M19 300L251 202L379 380L592 276"/>
+<radialGradient id="shadow"><stop stop-opacity=".5"/><stop offset="1" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="433" cy="559" rx="433" ry="27" fill="url(#shadow)"/>
+<path d="M155 503L103 557H136L190 503M700 503L745 557H777L727 503" fill="#475870" stroke="#111927" stroke-width="5"/>
+<rect x="11" y="12" width="864" height="504" rx="18" fill="#0c101b" stroke="url(#frame)" stroke-width="7"/>
+<circle cx="443" cy="506" r="3" fill="#6fffdc"/>
+<g clip-path="url(#screen)" font-family="DejaVu Sans,sans-serif">
+<rect width="880" height="510" fill="url(#grid)"/>
+<path d="M0 39H236L197 101L110 149L65 132L0 171M34 475L131 391L202 418L245 530H0M435 317L534 266L579 344L472 405Z M697 40L768 66L743 111L673 89Z" fill="#a3dba4"/>
+<use href="#roads" stroke="#d4c6a9" stroke-width="16" fill="none"/><use href="#roads" stroke="#fff9de" stroke-width="12" fill="none"/>
+<path d="M272 526L435 441L502 465L556 431L505 411L891 205V540Z" fill="url(#sea)" stroke="#ffedba" stroke-width="12"/>
+<path d="M240 295L335 247L383 335L501 275L452 182L533 141" fill="none" stroke="#fff" stroke-width="23" stroke-linejoin="round"/>
+<path d="M240 295L335 247L383 335L501 275L452 182L533 141" fill="none" stroke="#4755ee" stroke-width="13" stroke-linejoin="round"/>
+<circle cx="240" cy="295" r="13" fill="#346cff" stroke="white" stroke-width="6"/>
+<path d="M533 149C523 130 501 111 501 92A32 32 0 0 1 565 92C565 111 543 130 533 149" fill="#e9364f" stroke="#fff" stroke-width="4"/><circle cx="533" cy="92" r="11" fill="white"/>
+<g fill="#20354b" stroke="white" stroke-width="7" paint-order="stroke" font-weight="bold"><text x="144" y="363" font-size="35">Barcelona</text><text x="580" y="103" font-size="24">Sagrada Família</text></g>
+<rect x="55" y="60" width="310" height="68" rx="34" fill="#273048" opacity=".18"/><rect x="55" y="54" width="310" height="68" rx="34" fill="white"/>
+<circle cx="92" cy="85" r="12" fill="none" stroke="#3b495e" stroke-width="5"/><path d="M101 94L113 106" stroke="#3b495e" stroke-width="5"/><text x="132" y="98" font-size="27" fill="#142137">Barcelona</text>
+<rect x="58" y="349" width="48" height="103" rx="12" fill="white"/><path d="M70 375H94M82 363V387M70 424H94" stroke="#304058" stroke-width="5"/>
+<circle cx="541" cy="160" r="39" stroke="#594dff" stroke-width="5" fill="#635aff" fill-opacity=".12"/>
+<path d="M544 158L561 242L580 221L599 254L616 244L597 211L627 206Z" fill="#12172d" stroke="#fff" stroke-linejoin="round" stroke-width="6"/>
+</g></svg>
