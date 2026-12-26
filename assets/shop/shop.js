@@ -12,10 +12,10 @@
   document.querySelectorAll('[data-shop]').forEach(el=>el.textContent=copy[lang][el.dataset.shop]);
   const select=document.querySelector('#lang'); select.value=lang;
   select.onchange=()=>{save('urysoft-lang',select.value);const url=new URL(location.href);url.searchParams.set('lang',select.value);location.assign(url)};
-  let theme=read('urysoft-theme')||'dark';
+  let theme=read('urysoft-theme-manual')||'dark';
   const themeButton=document.querySelector('#theme');
   const apply=()=>{document.documentElement.dataset.theme=theme;themeButton.textContent=theme==='dark'?'☀':'☾';themeButton.setAttribute('aria-label',lang==='en'?'Change theme':lang==='ca'?'Canviar tema':'Cambiar tema')};
-  themeButton.onclick=()=>{theme=theme==='dark'?'light':'dark';save('urysoft-theme',theme);apply()};apply();
+  themeButton.onclick=()=>{theme=theme==='dark'?'light':'dark';save('urysoft-theme-manual',theme);apply()};apply();
   // Official European Spreadshop embed. Keep UrySoft's page/social metadata intact.
   window.spread_shop_config={shopName:'urysoft',prefix:'https://urysoft.myspreadshop.es',baseId:'urysoft-shop',locale:lang==='en'?'en_EU':'es_ES',startToken:'all',updateMetadata:false};
   const client=document.createElement('script');client.src='https://urysoft.myspreadshop.es/shopfiles/shopclient/shopclient.nocache.js';client.async=true;

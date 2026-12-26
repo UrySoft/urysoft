@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html data-theme="dark" lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -276,11 +276,11 @@ lang.addEventListener("change", () => {
 });
 theme.addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  prefs.save("urysoft-theme", next);
+  prefs.save("urysoft-theme-manual", next);
   applyTheme(next);
 });
 applyLanguage(prefs.read("urysoft-lang") || navigator.language.slice(0, 2));
-applyTheme(prefs.read("urysoft-theme") || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark"));
+applyTheme(prefs.read("urysoft-theme-manual") ||'dark');
 </script>
 </body>
 </html>

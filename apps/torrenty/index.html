@@ -19,9 +19,9 @@
 <meta name="twitter:image:alt" content="Icono de Torrenty">
   <script>
     try {
-      const saved = localStorage.getItem('urysoft-theme');
-      document.documentElement.dataset.theme = ['light','dark'].includes(saved) ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    } catch { document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+      const saved = localStorage.getItem('urysoft-theme-manual');
+      document.documentElement.dataset.theme = ['light','dark'].includes(saved) ? saved : 'dark';
+    } catch { document.documentElement.dataset.theme = 'dark'; }
   </script>
   <link rel="stylesheet" href="/assets/apps/app-page.css">
   <link rel="stylesheet" href="./page.css?v=6">
@@ -72,4 +72,4 @@
 <article lang="en"><h2>Torrent downloader for Android: magnet links and .torrent files</h2><p>Open a magnet link from your browser or select a .torrent file. See speed, estimated time and sources; pause, resume or remove items from the queue.</p><p>Pick a destination or use Downloads. Limit transfers to Wi‑Fi, manage notifications and let the queue run in the background.</p><p>Only download files you have permission to access. No account is needed, and other BitTorrent peers can see your IP.</p></article>
 </section>
 </main>
-<script src="copy.js?v=web122"></script></body></html>
+<script src="copy.js?v=dark-default-1"></script></body></html>

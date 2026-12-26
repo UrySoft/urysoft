@@ -9,4 +9,4 @@ const source='./video/Torrenty-narrado-'+l+'.mp4';
 if(player.getAttribute('src')!==source){player.src=source}
 document.documentElement.lang=l;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=copy[l][Number(e.dataset.i)]);localStorage.setItem('urysoft-lang',l)}
 render(localStorage.getItem('urysoft-lang')||navigator.language.slice(0,2));lang.onchange=()=>render(lang.value);
-document.querySelector('#theme').onclick=()=>{const root=document.documentElement;root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('urysoft-theme',root.dataset.theme)};
+document.querySelector('#theme').onclick=()=>{const root=document.documentElement;root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('urysoft-theme-manual',root.dataset.theme)};

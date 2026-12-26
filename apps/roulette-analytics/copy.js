@@ -143,12 +143,12 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   themeButton.textContent = theme === 'dark' ? '☀' : '☾';
 }
-const preferredTheme = readPreference('urysoft-theme');
-applyTheme(preferredTheme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+const preferredTheme = readPreference('urysoft-theme-manual');
+applyTheme(preferredTheme ||'dark');
 themeButton.onclick = () => {
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   applyTheme(theme);
-  savePreference('urysoft-theme', theme);
+  savePreference('urysoft-theme-manual', theme);
 };
 
 const code = new URLSearchParams(location.search).get('ref')?.toUpperCase();

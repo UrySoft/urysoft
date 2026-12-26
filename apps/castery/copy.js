@@ -37,5 +37,5 @@ function renderPage(l){
 }
 function paint(mode){document.documentElement.dataset.theme=mode;themeBox.textContent=mode==='light'?'☾':'☀'}
 langBox.onchange=()=>{renderPage(langBox.value);localStorage.setItem('urysoft-lang',langBox.value)};
-themeBox.onclick=()=>{paint(document.documentElement.dataset.theme==='dark'?'light':'dark');localStorage.setItem('urysoft-theme',document.documentElement.dataset.theme)};
-renderPage(localStorage.getItem('urysoft-lang')||navigator.language.split('-')[0]);paint(localStorage.getItem('urysoft-theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'));
+themeBox.onclick=()=>{paint(document.documentElement.dataset.theme==='dark'?'light':'dark');localStorage.setItem('urysoft-theme-manual',document.documentElement.dataset.theme)};
+renderPage(localStorage.getItem('urysoft-lang')||navigator.language.split('-')[0]);paint(localStorage.getItem('urysoft-theme-manual')||'dark');

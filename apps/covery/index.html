@@ -19,9 +19,9 @@
 <meta name="twitter:image:alt" content="Icono de Covery">
   <script>
     try {
-      const saved = localStorage.getItem('urysoft-theme');
-      document.documentElement.dataset.theme = ['light','dark'].includes(saved) ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    } catch { document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+      const saved = localStorage.getItem('urysoft-theme-manual');
+      document.documentElement.dataset.theme = ['light','dark'].includes(saved) ? saved : 'dark';
+    } catch { document.documentElement.dataset.theme = 'dark'; }
   </script>
   <link rel="stylesheet" href="/assets/apps/app-page.css">
   <link rel="stylesheet" href="/assets/brand/google-play-badge.css">
@@ -71,7 +71,7 @@ theme.setAttribute('aria-label',t[14]);theme.textContent=root.dataset.theme==='d
 document.querySelector('meta[name=description]').content=t[2]}
 let lang=navigator.language.slice(0,2);try{lang=localStorage.getItem('urysoft-lang')||lang}catch{}
 render(lang);select.onchange=()=>{render(select.value);try{localStorage.setItem('urysoft-lang',select.value)}catch{}};
-theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';render(select.value);try{localStorage.setItem('urysoft-theme',root.dataset.theme)}catch{}};
+theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';render(select.value);try{localStorage.setItem('urysoft-theme-manual',root.dataset.theme)}catch{}};
 
 const viewer=document.querySelector('#viewer'),links=[...document.querySelectorAll('.rail a, .tv-shot')],buttons=viewer.querySelectorAll('button');
 let pos=0;

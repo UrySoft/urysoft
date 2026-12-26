@@ -19,16 +19,16 @@
 <meta name="twitter:image:alt" content="Icono de Camery">
   <script>
     try {
-      const saved = localStorage.getItem('urysoft-theme');
-      document.documentElement.dataset.theme = ['light','dark'].includes(saved) ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    } catch { document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+      const saved = localStorage.getItem('urysoft-theme-manual');
+      document.documentElement.dataset.theme = ['light','dark'].includes(saved) ? saved : 'dark';
+    } catch { document.documentElement.dataset.theme = 'dark'; }
   </script>
   <link rel="stylesheet" href="/assets/apps/app-page.css">
   <link rel="stylesheet" href="./page.css?v=4">
   <link rel="stylesheet" href="/assets/brand/google-play-badge.css">
   <link rel="stylesheet" href="/assets/apps/camery/promo.css?v=1">
   <link rel="stylesheet" href="/assets/brand/site-header.css">
-  <script src="./copy.js?v=play-distribution" defer></script>
+  <script src="./copy.js?v=dark-default-1" defer></script>
   <script src="/assets/apps/camery/promo.js?v=1" defer></script>
   <script type="module" src="/assets/site-insights.js?v=coverage3"></script>
 <link rel="stylesheet" href="/assets/apps/feature-guide.css"></head>
