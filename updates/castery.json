@@ -2,16 +2,16 @@
   "app": "castery",
   "packageName": "com.urysoft.relay",
   "status": "published",
-  "versionCode": 70,
-  "versionName": "1.5.1",
+  "versionCode": 75,
+  "versionName": "1.6.0",
   "playVersionCode": 0,
-  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.5.1.apk",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.6.0.apk",
   "notes": {
-    "es": "El mando aprovecha mejor el espacio en móviles pequeños. Al añadir tu primera carpeta, la pestaña Carpetas pasa a ser Biblioteca. Gestiona las carpetas desde Opciones avanzadas → Biblioteca. Castery reutiliza las carátulas y fichas que ya tienes.",
-    "ca": "El comandament aprofita millor l’espai en mòbils petits. Quan afegeixes la primera carpeta, la pestanya Carpetes passa a ser Biblioteca. Gestiona les carpetes des de Opcions avançades → Biblioteca. Castery reutilitza les caràtules i les fitxes que ja tens.",
-    "en": "The remote fits smaller screens better. After you add your first folder, the Folders tab becomes Library. Manage folders in Advanced options → Library. Castery reuses existing artwork and movie details."
+    "es": "Castery anticipa la apertura de vídeos de Drive y conserva los datos en el búfer durante los reintentos para reducir cortes. El acceso directo a Google Drive es opcional y está pendiente de verificación por Google. Puedes seguir utilizando el selector de archivos de Android.",
+    "ca": "Castery anticipa l’obertura de vídeos de Drive i conserva les dades a la memòria intermèdia durant els reintents per reduir els talls. L’accés directe a Google Drive és opcional i està pendent de verificació per Google. Pots continuar fent servir el selector de fitxers d’Android.",
+    "en": "Castery starts opening Drive videos earlier and keeps buffered data available during retries to reduce interruptions. Direct Google Drive access is optional and pending Google verification. You can still use the Android file picker."
   },
-  "size": 41407557,
-  "sha256": "eb7794b4940315917b30b2d81c5a884d4e6457ea5ffeeeace03d6bdd34cbefa2",
+  "size": 41568714,
+  "sha256": "3699575828868d92165c36aef00e6cce8e653a8a6d57e38d716a6168b8ddc521",
   "chunkSize": 4194304
 }
