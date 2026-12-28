@@ -42,10 +42,13 @@ article div{min-width:0}article b{font-size:1.22vw}article small{font-size:1.1vw
 #launch i+i{margin-left:-.86vw;animation-delay:.21s}
 #launch i+i+i{animation-delay:.42s}
 @keyframes signal{0%,78%,100%{opacity:.28;transform:scale(.75)}35%{opacity:1;transform:scale(1.05)}}
+#tv-badge{position:absolute;z-index:4;right:4vw;bottom:5vh;width:9.12vw;height:auto;pointer-events:none}
+body.card #tv-badge{left:90.18vw;top:calc(10vh + 14.37vw);width:2.65vw;bottom:auto;right:auto}
 </style>
 <link href="intro.css?v=149c" rel="stylesheet">
 <body>
 <video class="castMediaElement" playsinline></video>
+<img id="tv-badge" hidden alt="UrySoft">
 <section id="pause" hidden>
 <canvas id="still" hidden></canvas>
 <img id="cover" hidden alt="">
@@ -106,5 +109,5 @@ article div{min-width:0}article b{font-size:1.22vw}article small{font-size:1.1vw
 </section>
 <script src="intro.js?v=149c"></script>
 <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
-<script src="display.js?v=1410"></script>
+<script src="display.js?v=16180"></script>
 </body></html>

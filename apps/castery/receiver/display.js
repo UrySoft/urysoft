@@ -2,6 +2,66 @@
 const el=id=>document.getElementById(id), video=document.querySelector('video');
 const ctx=cast.framework.CastReceiverContext.getInstance(), manager=ctx.getPlayerManager();
 let settings={},source='',last='',duration=0,castPage=0,castSince=0,heading='',appLabel='';
+// The badge is a fixed local asset of the receiver. A phone cannot supply
+// artwork or markup here. Existing senders have no tvLayer field.
+const displayChannel='urn:x-cast:com.urysoft.castery.display';
+const tvBadge=el('tv-badge');
+let probeOwner='',probeId='',movieId='',locked=false,armed=false,lastReport=0,waitingAt=-1,waitCount=0,hadPlayback=false;
+const validKey=id=>typeof id==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id);
+function answer(who,data){
+ if(!who||typeof ctx.sendCustomMessage!=='function')return;
+ try{ctx.sendCustomMessage(displayChannel,who,data)}catch(ignored){}
+}
+function prepareBadge(id,who,enabled){
+ if(!who||!validKey(id)||!tvBadge)return;
+ probeOwner=who;probeId=id;
+ const ready=ok=>{
+  if(id===probeId&&who===probeOwner)answer(who,{castery:1,probe:id,tvLayer:1,ready:ok});
+ };
+ if(!enabled||tvBadge.naturalWidth>0){ready(true);return}
+ tvBadge.onload=()=>ready(tvBadge.naturalWidth>0);
+ tvBadge.onerror=()=>{tvBadge.hidden=true;tvBadge.removeAttribute('src');ready(false)};
+ tvBadge.src='badge-80.png';
+}
+function newMovie(data){
+ movieId=data&&data.castery===1&&data.tvLayer===1&&validKey(data.layerId)?data.layerId:'';
+ locked=!!movieId&&data.brandLocked===true;
+ armed=false;lastReport=waitCount=0;waitingAt=-1;hadPlayback=false;
+ if(tvBadge)tvBadge.hidden=true;
+}
+function showBadge(data,state){
+ if(!tvBadge)return;
+ if(movieId&&data&&data.layerId===movieId){
+  armed=locked||data.brand===true;
+  if(armed&&!tvBadge.getAttribute('src'))tvBadge.src='badge-80.png';
+ }
+ tvBadge.hidden=!armed||video.ended===true||!(state==='PLAYING'||state==='PAUSED'||state==='BUFFERING');
+}
+function playbackReport(reason){
+ if(!movieId||probeId!==movieId||!probeOwner)return;
+ const now=Date.now();
+ if(reason==='tick'&&(!hadPlayback||now-lastReport<12000))return;
+ let ahead=-1,dropped=-1;
+ try{
+  const time=video.currentTime,b=video.buffered;
+  if(b&&Number.isFinite(time)){
+   ahead=0;
+   for(let i=0;i<b.length;i++)if(b.start(i)<=time+.03&&time<b.end(i)){
+    ahead=Math.max(0,Math.round((b.end(i)-time)*1000));break;
+   }
+  }
+  if(typeof video.getVideoPlaybackQuality==='function')dropped=video.getVideoPlaybackQuality().droppedVideoFrames;
+ }catch(ignored){}
+ if(reason==='waiting'&&hadPlayback&&!video.seeking&&!video.paused){
+  waitCount++;waitingAt=ahead;
+ }
+ if(reason==='playing')hadPlayback=true;
+ lastReport=now;
+ answer(probeOwner,{castery:1,layerId:movieId,tvStats:1,ahead,waitCount,waitingAt,dropped});
+}
+for(const ev of ['waiting','playing','error'])video.addEventListener(ev,()=>playbackReport(ev));
+video.addEventListener('ended',()=>{if(tvBadge)tvBadge.hidden=true});
+
 function announce(state){
  const label=state?'Castery · '+state:'Castery';
  if(label===appLabel||typeof ctx.setApplicationState!=='function')return;
@@ -101,6 +161,7 @@ video.addEventListener('emptied',resetStill);
 video.addEventListener('playing',resetStill);
 function refresh(){
  const state=manager.getPlayerState();
+ showBadge(settings,state);playbackReport('tick');
  const paused=state==='PAUSED'&&!video.ended;
  const show=paused&&settings.pause===true;
  if(show)freeze();else resetStill();
@@ -120,10 +181,11 @@ manager.setMessageInterceptor(cast.framework.messages.MessageType.LOAD,req=>{
  readyFaces.clear();resetStill();announce("");
  if(typeof cinema!=="undefined")cinema.load();
  const media=req.media||{};source=media.contentId||'';duration=media.duration||0;
- configure(media.customData);return req;
+ newMovie(media.customData);configure(media.customData);return req;
 });
 ctx.addCustomMessageListener('urn:x-cast:com.urysoft.castery.display',event=>{
  let o=event.data;if(typeof o==='string')try{o=JSON.parse(o)}catch(e){return}
+ if(o&&o.castery===1&&o.probe){prepareBadge(o.probe,event.senderId,o.brand===true);return;}
  if(o&&o.intro&&typeof cinema!=="undefined"){if(cinema.receive(o,event.senderId)){
    if(o.intro==='state')announce(({es:'Preparando vídeo',ca:'Preparant vídeo',en:'Preparing video'})[String(o.lang||(typeof tvLanguage==='string'?tvLanguage:'en')).slice(0,2)]||'Preparing video');
    if(o.intro==='cancel'||o.intro==='ready')announce("");
@@ -133,13 +195,25 @@ ctx.addCustomMessageListener('urn:x-cast:com.urysoft.castery.display',event=>{
    typeof o.photo==='string'&&o.photo.length<=460&&o.photo.startsWith('https://')?o.photo:'';
   acceptFace(o.faceIndex,o.name,url);return;
  }
- if(o&&source&&source===o.source&&o.castery===1)configure(o);
+ if(o&&source&&source===o.source&&o.castery===1){
+  if(o.layerOnly===true){
+   if(movieId&&o.layerId===movieId&&event.senderId===probeOwner){
+    locked=locked||o.brandLocked===true;settings.brand=locked||o.brand===true;
+    showBadge(settings,manager.getPlayerState());
+   }
+   return;
+  }
+  if(movieId&&o.layerId!==movieId)return;
+  if(movieId&&o.brandLocked===true)locked=true;
+  configure(o);
+ }
 });
 for(const evt of ['playing','pause','ended','emptied','seeked','loadedmetadata'])video.addEventListener(evt,()=>setTimeout(refresh,0));
 if(typeof cinema!=="undefined"){
  for(const event of ['playing','error','ended'])video.addEventListener(event,cinema.playing);
  video.addEventListener('loadeddata',()=>{if(video.paused)cinema.playing()});
 }
-ctx.start();
+// Allow a short control-channel outage without disabling normal idle shutdown.
+ctx.start({maxInactivity:30});
 announce('');
 setInterval(refresh,350);
