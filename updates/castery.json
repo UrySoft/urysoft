@@ -2,16 +2,16 @@
   "app": "castery",
   "packageName": "com.urysoft.relay",
   "status": "published",
-  "versionCode": 75,
-  "versionName": "1.6.0",
+  "versionCode": 87,
+  "versionName": "1.6.8",
   "playVersionCode": 0,
-  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.6.0.apk",
+  "downloadUrl": "https://urysoft.pages.dev/descargas/castery/Castery-1.6.8.apk",
   "notes": {
-    "es": "Castery anticipa la apertura de vídeos de Drive y conserva los datos en el búfer durante los reintentos para reducir cortes. El acceso directo a Google Drive es opcional y está pendiente de verificación por Google. Puedes seguir utilizando el selector de archivos de Android.",
-    "ca": "Castery anticipa l’obertura de vídeos de Drive i conserva les dades a la memòria intermèdia durant els reintents per reduir els talls. L’accés directe a Google Drive és opcional i està pendent de verificació per Google. Pots continuar fent servir el selector de fitxers d’Android.",
-    "en": "Castery starts opening Drive videos earlier and keeps buffered data available during retries to reduce interruptions. Direct Google Drive access is optional and pending Google verification. You can still use the Android file picker."
+    "es": "Si tienes la versión web 1.6.0, la 1.6.8 no se instala encima porque la firma ha cambiado. Puedes seguir usando la 1.6.0. Si la desinstalas, perderás los datos locales de la aplicación.\n\nMejoras de sincronización del audio al reanudar una película y de compatibilidad de vídeo con Chromecast. Si solo oyes el sonido, abre Calidad de envío y pulsa Recuperar imagen.",
+    "ca": "Si tens la versió web 1.6.0, no hi pots instal·lar la 1.6.8 al damunt perquè la signatura ha canviat. Pots continuar fent servir la 1.6.0. Si la desinstal·les, perdràs les dades locals de l’aplicació.\n\nMillores en la sincronització de l’àudio en reprendre una pel·lícula i en la compatibilitat de vídeo amb Chromecast. Si només sents el so, obre Qualitat d’enviament i prem Recupera la imatge.",
+    "en": "If you use web version 1.6.0, a signing change prevents an in-place update to 1.6.8. You can keep using 1.6.0. Uninstalling it will erase the app’s local data.\n\nImproved audio sync when resuming movies and better video compatibility with Chromecast. If you hear sound but see no picture, open the video quality settings and select Restore picture."
   },
-  "size": 41568714,
-  "sha256": "3699575828868d92165c36aef00e6cce8e653a8a6d57e38d716a6168b8ddc521",
+  "size": 42945256,
+  "sha256": "8856dd0efcd9a29b4720637312f95607839d98fe73f528bf597775d6b6bc9f05",
   "chunkSize": 4194304
 }
