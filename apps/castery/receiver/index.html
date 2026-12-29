@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Castery · UrySoft</title>
 <link rel="preload" href="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js" as="script">
-<link rel="preload" href="intro.js?v=149c" as="script">
+<link rel="preload" href="intro.js?v=16584" as="script">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#000;color:#f5fafb;font:1.55vw Arial,sans-serif;overflow:hidden}
 [hidden]{display:none!important}
@@ -43,7 +43,7 @@ article div{min-width:0}article b{font-size:1.22vw}article small{font-size:1.1vw
 #launch i+i+i{animation-delay:.42s}
 @keyframes signal{0%,78%,100%{opacity:.28;transform:scale(.75)}35%{opacity:1;transform:scale(1.05)}}
 #tv-badge{position:absolute;z-index:4;right:4vw;bottom:5vh;width:9.12vw;height:auto;pointer-events:none}
-#buffer-overlay{position:absolute;z-index:4;left:4vw;right:14vw;bottom:5vh;width:82vw;height:3.85vw;max-height:3.85vw;pointer-events:none;opacity:.94}
+#buffer-overlay{position:absolute;z-index:4;left:4vw;right:14.0208333vw;bottom:5vh;width:81.9791667vw;height:3.8541667vw;max-height:3.8541667vw;pointer-events:none;opacity:.94}
 body.card #buffer-overlay{display:none!important}
 body.card #tv-badge{left:90.18vw;top:calc(10vh + 14.37vw);width:2.65vw;bottom:auto;right:auto}
 </style>
@@ -51,7 +51,7 @@ body.card #tv-badge{left:90.18vw;top:calc(10vh + 14.37vw);width:2.65vw;bottom:au
 <body>
 <video class="castMediaElement" playsinline></video>
 <img id="tv-badge" hidden alt="UrySoft">
-<canvas id="buffer-overlay" hidden width="1600" height="75" aria-label="Castery buffer telemetry"></canvas>
+<canvas id="buffer-overlay" hidden width="1574" height="74" aria-label="Castery buffer telemetry"></canvas>
 <section id="pause" hidden>
 <canvas id="still" hidden></canvas>
 <img id="cover" hidden alt="">
@@ -63,7 +63,7 @@ body.card #tv-badge{left:90.18vw;top:calc(10vh + 14.37vw);width:2.65vw;bottom:au
  <img id="scene-art" alt="" hidden>
  <div class="shade"></div>
  <header><img src="../icon.png" alt=""><b>Castery</b><span>by UrySoft</span></header>
- <div id="launch"><i></i><i></i><i></i><span id="launch-label">Connecting to your phone…</span><small style="font-size:1.1vw;color:#b5cdd7">R164.83</small></div>
+ <div id="launch"><i></i><i></i><i></i><span id="launch-label">Connecting to your phone…</span><small style="font-size:1.1vw;color:#b5cdd7">R165.84</small></div>
  <script>
   const tvLanguage=(navigator.language||'en').slice(0,2);
   document.getElementById('launch-label').textContent=tvLanguage==='es'?'Conectando con el móvil…':tvLanguage==='ca'?'Connectant amb el mòbil…':'Connecting to your phone…';
@@ -110,8 +110,7 @@ body.card #tv-badge{left:90.18vw;top:calc(10vh + 14.37vw);width:2.65vw;bottom:au
  </svg><strong id="cine-factor"></strong></div>
  </footer>
 </section>
-<script src="intro.js?v=149c"></script>
+<script src="intro.js?v=16584"></script>
 <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
-<script src="reserve.js?v=16483"></script>
-<script src="display.js?v=16483"></script>
+<script src="display.js?v=16584"></script>
 </body></html>
