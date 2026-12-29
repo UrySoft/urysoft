@@ -7,6 +7,9 @@ let settings={},source='',last='',duration=0,castPage=0,castSince=0,heading='',a
 const displayChannel='urn:x-cast:com.urysoft.castery.display';
 const tvBadge=el('tv-badge');
 let probeOwner='',probeId='',movieId='',locked=false,armed=false,lastReport=0,waitingAt=-1,waitCount=0,hadPlayback=false;
+const supportsBuffer=typeof manager.setMediaPlaybackInfoHandler==='function';
+const bufferChoices=[30,60,120,180,300,450,600];
+let configuredBuffer=-1,configuredFor='',mediaReady=false;
 const validKey=id=>typeof id==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id);
 function answer(who,data){
  if(!who||typeof ctx.sendCustomMessage!=='function')return;
@@ -16,7 +19,7 @@ function prepareBadge(id,who,enabled){
  if(!who||!validKey(id)||!tvBadge)return;
  probeOwner=who;probeId=id;
  const ready=ok=>{
-  if(id===probeId&&who===probeOwner)answer(who,{castery:1,probe:id,tvLayer:1,ready:ok});
+  if(id===probeId&&who===probeOwner)answer(who,{castery:1,probe:id,tvLayer:1,ready:ok,bufferControl:supportsBuffer?1:0});
  };
  if(!enabled||tvBadge.naturalWidth>0){ready(true);return}
  tvBadge.onload=()=>ready(tvBadge.naturalWidth>0);
@@ -26,7 +29,7 @@ function prepareBadge(id,who,enabled){
 function newMovie(data){
  movieId=data&&data.castery===1&&data.tvLayer===1&&validKey(data.layerId)?data.layerId:'';
  locked=!!movieId&&data.brandLocked===true;
- armed=false;lastReport=waitCount=0;waitingAt=-1;hadPlayback=false;
+ armed=false;lastReport=waitCount=0;waitingAt=-1;hadPlayback=false;mediaReady=false;
  if(tvBadge)tvBadge.hidden=true;
 }
 function showBadge(data,state){
@@ -40,11 +43,12 @@ function showBadge(data,state){
 function playbackReport(reason){
  if(!movieId||probeId!==movieId||!probeOwner)return;
  const now=Date.now();
- if(reason==='tick'&&(!hadPlayback||now-lastReport<12000))return;
+ if(reason==='playing'||reason==='loadedmetadata')mediaReady=true;
+ if(reason==='tick'&&(!mediaReady||now-lastReport<2000))return;
  let ahead=-1,dropped=-1;
  try{
   const time=video.currentTime,b=video.buffered;
-  if(b&&Number.isFinite(time)){
+  if(mediaReady&&!video.seeking&&b&&Number.isFinite(time)){
    ahead=0;
    for(let i=0;i<b.length;i++)if(b.start(i)<=time+.03&&time<b.end(i)){
     ahead=Math.max(0,Math.round((b.end(i)-time)*1000));break;
@@ -57,9 +61,9 @@ function playbackReport(reason){
  }
  if(reason==='playing')hadPlayback=true;
  lastReport=now;
- answer(probeOwner,{castery:1,layerId:movieId,tvStats:1,ahead,waitCount,waitingAt,dropped});
+ answer(probeOwner,{castery:1,layerId:movieId,tvStats:1,ahead,waitCount,waitingAt,dropped,bufferTarget:configuredFor===movieId?configuredBuffer:-1});
 }
-for(const ev of ['waiting','playing','error'])video.addEventListener(ev,()=>playbackReport(ev));
+for(const ev of ['waiting','playing','error','loadedmetadata','seeked'])video.addEventListener(ev,()=>playbackReport(ev));
 video.addEventListener('ended',()=>{if(tvBadge)tvBadge.hidden=true});
 
 function announce(state){
@@ -177,6 +181,26 @@ function refresh(){
  el('time').textContent=clock(t);el('timeline').hidden=!Number.isFinite(d)||d<=0;
  el('fill').style.width=Math.min(100,t/d*100)+'%';el('left').textContent=last+'  '+clock(d-t);
 }
+// Configure each load, without mutating defaults or forcing a different player.
+if(supportsBuffer)manager.setMediaPlaybackInfoHandler((request,defaults)=>{
+ configuredBuffer=-1;configuredFor='';
+ const media=request.media||{},data=media.customData||{};
+ const hls=/mpegurl/i.test(media.contentType||'')||/\.m3u8(?:[?#]|$)/i.test(media.contentId||'');
+ if(!hls||data.castery!==1||data.tvLayer!==1||!validKey(data.layerId)||
+    data.layerId!==probeId||!bufferChoices.includes(data.tvBufferTarget))return defaults;
+ const target=data.tvBufferTarget,resume=Math.min(20,Math.max(5,Math.round(target/6)));
+ // Legacy HLS player: require a meaningful amount before resuming.
+ // Shaka: request a forward target and hysteresis on rebuffer.
+ const config=Object.assign(new cast.framework.PlaybackConfig(),defaults);
+ config.autoPauseDuration=Math.max(2,Math.floor(resume/2));
+ config.autoResumeDuration=resume;
+ config.autoResumeNumberOfSegments=Math.max(2,Math.ceil(resume/4));
+ const shaka=defaults.shakaConfig||{};
+ config.shakaConfig={...shaka,streaming:{...(shaka.streaming||{}),
+  bufferingGoal:target,rebufferingGoal:resume,bufferBehind:20}};
+ configuredBuffer=target;configuredFor=data.layerId;
+ return config;
+});
 manager.setMessageInterceptor(cast.framework.messages.MessageType.LOAD,req=>{
  readyFaces.clear();resetStill();announce("");
  if(typeof cinema!=="undefined")cinema.load();
