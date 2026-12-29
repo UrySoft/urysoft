@@ -11,6 +11,8 @@ const supportsBuffer=typeof manager.setMediaPlaybackInfoHandler==='function';
 const bufferChoices=[30,60,120,180,300,450,600];
 let configuredBuffer=-1,configuredFor='',mediaReady=false;
 const bufferOverlay=el('buffer-overlay');
+const tvReserve=typeof TVReserve==='function'?new TVReserve():null;
+let lastNativeAhead=-1;
 let overlayData=null,overlayAt=0,overlayHistory=[],lastTvAhead=-1,overlayPaint=0;
 const overlayColors=['#21dfed','#62ecc1','#bc9bff'];
 const overlayNumber=(v,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=0?Math.min(max,v):-1;
@@ -46,58 +48,55 @@ function renderOverlay(state,force=false){
  if(stale&&(!overlayHistory.length||now-overlayHistory[overlayHistory.length-1].at>=1800)){
   overlayHistory.push({at:now,values:values.slice()});overlayHistory=overlayHistory.filter(v=>now-v.at<=60000).slice(-61);
  }
- const columns=(d.graphs?1:0)+(d.speeds?1:0),w=480*columns,h=200;
+ const columns=(d.graphs?1:0)+(d.speeds?1:0),w=1600,h=75,panelW=w/columns;
  bufferOverlay.width=w;bufferOverlay.height=h;
  if(bufferOverlay.classList)bufferOverlay.classList.toggle('single',columns===1);
  const c=bufferOverlay.getContext('2d');if(!c)return;
- const l=({es:['Drive','Móvil','TV','Reserva · 60 s','Velocidad · envío TV','No necesario','Preparación'],
-  ca:['Drive','Mòbil','TV','Reserva · 60 s','Velocitat · enviament TV','No cal','Preparació'],
-  en:['Drive','Phone','TV','Buffer · 60 s','Speed · TV send','Not needed','Preparation']})[d.lang];
- const label=(s,x,y,color='#edf6ff',size=22,align='left')=>{
+ const l=({es:['Drive','Móvil','TV','Historial · último minuto','Velocidad · media de envío TV'],
+  ca:['Drive','Mòbil','TV','Historial · últim minut','Velocitat · mitjana d’enviament TV'],
+  en:['Drive','Phone','TV','History · last minute','Speed · TV send average']})[d.lang];
+ const label=(s,x,y,color='#edf6ff',size=17,align='left')=>{
   c.font='600 '+size+'px Arial';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y);
  };
- const line=(x,y,x2,y2,color,width=2)=>{
+ const line=(x,y,x2,y2,color,width=1)=>{
   c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();
  };
  const panel=x=>{
-  c.fillStyle='rgba(4,17,30,.89)';c.fillRect(x+3,3,474,194);
-  c.strokeStyle='rgba(115,167,202,.65)';c.lineWidth=2;c.strokeRect(x+3,3,474,194);
+  c.fillStyle='rgba(4,17,30,.87)';c.fillRect(x+1,1,panelW-2,73);
+  c.strokeStyle='rgba(115,167,202,.55)';c.lineWidth=1;c.strokeRect(x+1,1,panelW-2,73);
  };
  let x=0;
  if(d.graphs){
-  panel(x);label(l[3],x+16,20,'#d8e6ee',18);
-  const max=Math.max(300,...d.goals.filter(n=>n>0));
-  const gx=x+19,gy=53,gw=442,gh=76;
-  for(let i=0;i<3;i++)line(gx,gy+i*gh/2,gx+gw,gy+i*gh/2,'#34536b',1);
-  label(clock(max),gx+gw,gy-12,'#a9bdcb',14,'right');
+  panel(x);label(l[3],x+10,9,'#d8e6ee',14);
+  const cell=panelW/3;
   for(let k=0;k<3;k++){
-   let active=false;c.beginPath();c.lineWidth=3;c.strokeStyle=overlayColors[k];
+   const gx=x+k*cell+9,gy=35,gw=cell-18,gh=34,max=Math.max(1,d.goals[k]>0?d.goals[k]:300,...overlayHistory.map(p=>p.values[k]));
+   label(l[k],gx,25,overlayColors[k],15);
+   label(reserveText(values[k])+(d.goals[k]>0?' / '+clock(d.goals[k]):''),gx+gw,25,'#edf6ff',16,'right');
+   line(gx,gy,gx+gw,gy,'#34536b');line(gx,gy+gh,gx+gw,gy+gh,'#34536b');
+   let active=false;c.beginPath();c.lineWidth=2;c.strokeStyle=overlayColors[k];
    for(const p of overlayHistory){
     const value=p.values[k];if(value<0){active=false;continue}
     const px=gx+gw*Math.max(0,1-(now-p.at)/60000),py=gy+gh*(1-Math.min(1,value/max));
     if(active)c.lineTo(px,py);else c.moveTo(px,py);active=true;
    }
    c.stroke();
-   const cx=x+80+160*k;
-   label(l[k],cx,148,overlayColors[k],18,'center');
-   label(reserveText(values[k])+(d.goals[k]>0?' / '+clock(d.goals[k]):''),cx,176,'#edf6ff',21,'center');
   }
-  x+=480;
+  x+=panelW;
  }
  if(d.speeds){
-  panel(x);label(l[4],x+16,20,'#d8e6ee',18);
+  panel(x);label(l[4],x+10,9,'#d8e6ee',14);
+  const cell=panelW/3;
   for(let k=0;k<3;k++){
-   const cx=x+80+160*k,cy=114,r=54,raw=rates[k];
+   const start=x+cell*k+12,cx=start+29,cy=60,r=26,raw=rates[k];
    const ratio=raw<0?0:raw/(raw+(k===1?1:3));
-   c.beginPath();c.arc(cx,cy,r,Math.PI,2*Math.PI);c.strokeStyle='#395569';c.lineWidth=7;c.stroke();
+   c.beginPath();c.arc(cx,cy,r,Math.PI,2*Math.PI);c.strokeStyle='#395569';c.lineWidth=4;c.stroke();
    c.beginPath();c.arc(cx,cy,r,Math.PI,Math.PI*(1+ratio));c.strokeStyle=overlayColors[k];c.stroke();
-   if(raw>=0){
-    const a=Math.PI*(1+ratio);
-    line(cx,cy,cx+Math.cos(a)*r*.78,cy+Math.sin(a)*r*.78,'#f5faff',3);
-   }
-   label(raw<0?'—':raw.toFixed(1)+(k===1?'×':' MB/s'),cx,132,overlayColors[k],20,'center');
-   label(l[k],cx,155,'#e0ebf2',18,'center');
-   label(reserveText(values[k]),cx,179,'#edf6ff',19,'center');
+   if(raw>=0){const a=Math.PI*(1+ratio);line(cx,cy,cx+Math.cos(a)*r*.78,cy+Math.sin(a)*r*.78,'#f5faff',2)}
+   const tx=start+66;
+   label(l[k],tx,29,'#e0ebf2',15);
+   label(raw<0?'—':raw.toFixed(1)+(k===1?'×':' MB/s'),tx,45,overlayColors[k],18);
+   label(reserveText(values[k]),tx,61,'#edf6ff',15);
   }
  }
 }
@@ -122,6 +121,8 @@ function newMovie(data){
  movieId=data&&data.castery===1&&data.tvLayer===1&&validKey(data.layerId)?data.layerId:'';
  locked=!!movieId&&data.brandLocked===true;
  armed=false;lastReport=waitCount=0;waitingAt=-1;hadPlayback=false;mediaReady=false;resetOverlay();
+ lastNativeAhead=-1;
+ if(tvReserve)tvReserve.stop();
  if(tvBadge)tvBadge.hidden=true;
 }
 function showBadge(data,state){
@@ -148,16 +149,19 @@ function playbackReport(reason){
   }
   if(typeof video.getVideoPlaybackQuality==='function')dropped=video.getVideoPlaybackQuality().droppedVideoFrames;
  }catch(ignored){}
- lastTvAhead=ahead;
+ lastNativeAhead=ahead;
+ const measured=tvReserve?tvReserve.snapshot(video.currentTime,ahead):{ahead,nativeAhead:ahead,cacheAhead:0,cacheHits:0,reserveState:'disabled'};
+ lastTvAhead=measured.ahead;
  if(reason==='waiting'&&hadPlayback&&!video.seeking&&!video.paused){
   waitCount++;waitingAt=ahead;
  }
  if(reason==='playing')hadPlayback=true;
  lastReport=now;
- answer(probeOwner,{castery:1,layerId:movieId,tvStats:1,ahead,waitCount,waitingAt,dropped,bufferTarget:configuredFor===movieId?configuredBuffer:-1});
+ answer(probeOwner,{castery:1,layerId:movieId,tvStats:1,...measured,waitCount,waitingAt,dropped,bufferTarget:configuredFor===movieId?configuredBuffer:-1});
 }
 for(const ev of ['waiting','playing','error','loadedmetadata','seeked'])video.addEventListener(ev,()=>playbackReport(ev));
-video.addEventListener('ended',()=>{if(tvBadge)tvBadge.hidden=true;resetOverlay()});
+video.addEventListener('ended',()=>{if(tvBadge)tvBadge.hidden=true;if(tvReserve)tvReserve.stop();resetOverlay()});
+if(typeof window!=='undefined')window.addEventListener('pagehide',()=>{if(tvReserve)tvReserve.stop()});
 
 function announce(state){
  const label=state?'Castery · '+state:'Castery';
@@ -258,7 +262,7 @@ video.addEventListener('emptied',resetStill);
 video.addEventListener('playing',resetStill);
 function refresh(){
  const state=manager.getPlayerState();
- showBadge(settings,state);playbackReport('tick');renderOverlay(state);
+ showBadge(settings,state);playbackReport('tick');if(tvReserve){if(state==='IDLE'&&hadPlayback)tvReserve.stop();else tvReserve.tick(video.currentTime,lastNativeAhead,state)}renderOverlay(state);
  const paused=state==='PAUSED'&&!video.ended;
  const show=paused&&settings.pause===true;
  if(show)freeze();else resetStill();
@@ -281,7 +285,7 @@ if(supportsBuffer)manager.setMediaPlaybackInfoHandler((request,defaults)=>{
  const hls=/mpegurl/i.test(media.contentType||'')||/\.m3u8(?:[?#]|$)/i.test(media.contentId||'');
  if(!hls||data.castery!==1||data.tvLayer!==1||!validKey(data.layerId)||
     data.layerId!==probeId||!bufferChoices.includes(data.tvBufferTarget))return defaults;
- const target=data.tvBufferTarget,resume=Math.min(20,Math.max(5,Math.round(target/6)));
+ const target=data.tvBufferTarget,resume=Math.min(12,Math.max(5,Math.round(target/8)));
  // Legacy HLS player: require a meaningful amount before resuming.
  // Shaka: request a forward target and hysteresis on rebuffer.
  const config=Object.assign(new cast.framework.PlaybackConfig(),defaults);
@@ -290,7 +294,7 @@ if(supportsBuffer)manager.setMediaPlaybackInfoHandler((request,defaults)=>{
  config.autoResumeNumberOfSegments=Math.max(2,Math.ceil(resume/4));
  const shaka=defaults.shakaConfig||{};
  config.shakaConfig={...shaka,streaming:{...(shaka.streaming||{}),
-  bufferingGoal:target,rebufferingGoal:resume,bufferBehind:20}};
+  bufferingGoal:target,rebufferingGoal:resume,bufferBehind:5,segmentPrefetchLimit:2}};
  configuredBuffer=target;configuredFor=data.layerId;
  return config;
 });
@@ -298,7 +302,8 @@ manager.setMessageInterceptor(cast.framework.messages.MessageType.LOAD,req=>{
  readyFaces.clear();resetStill();announce("");
  if(typeof cinema!=="undefined")cinema.load();
  const media=req.media||{};source=media.contentId||'';duration=media.duration||0;
- newMovie(media.customData);configure(media.customData);return req;
+ newMovie(media.customData);configure(media.customData);
+ const d=media.customData||{};if(tvReserve&&movieId&&probeId===movieId&&bufferChoices.includes(d.tvBufferTarget))tvReserve.start(source,movieId,d.tvBufferTarget,d.tvReserveV2===1);return req;
 });
 ctx.addCustomMessageListener('urn:x-cast:com.urysoft.castery.display',event=>{
  let o=event.data;if(typeof o==='string')try{o=JSON.parse(o)}catch(e){return}
@@ -332,6 +337,6 @@ if(typeof cinema!=="undefined"){
  video.addEventListener('loadeddata',()=>{if(video.paused)cinema.playing()});
 }
 // Allow a short control-channel outage without disabling normal idle shutdown.
-ctx.start({maxInactivity:30});
+ctx.start({maxInactivity:30,useShakaForHls:true});
 announce('');
 setInterval(refresh,350);
