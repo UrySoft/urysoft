@@ -7,8 +7,35 @@ const cinema=(()=>{
 
  const clamp=x=>Math.max(0,Math.min(1,Number(x)||0));
  let job='',owner='',seq=0,timer,loading=false,finished=[];
- let serial=-1,modern=false,groupKey='',faces=[],piece=null,remote='',full=false,rev=0;
+ let serial=-1,modern=false,groupKey='',faces=[],piece=null,remote='',full=false,rev=0,largePortrait=null;
  const remoteImage=url=>typeof url==='string'&&url.length<=440&&/^https:\/\/(?:image\.tmdb\.org|images\.metahub\.space|m\.media-amazon\.com|static\.tvmaze\.com|images?\.cinemeta\.strem\.io|images\.strem\.io)\/[^?#\\]+$/.test(url);
+ function portraitHD(url){
+  if(!remoteImage(url))return '';
+  return url.replace(/^https:\/\/image\.tmdb\.org\/t\/p\/(?:w[0-9]+|h[0-9]+|original)\/([A-Za-z0-9_-]+[.](?:jpg|jpeg|png))$/,'https://image.tmdb.org/t/p/h632/$1');
+ }
+ function cancelPortrait(){
+  if(largePortrait&&largePortrait.image){largePortrait.image.onload=null;largePortrait.image.onerror=null;largePortrait.image.removeAttribute('src')}
+  largePortrait=null;
+ }
+ // Only the current actor's large card is upgraded. Keep thumbnails visible
+ // immediately, and ignore abandoned requests at LOAD / actor change.
+ function upgradePortrait(o,pic){
+  const supplied=remoteImage(o.actorPhotoHD)?o.actorPhotoHD:portraitHD(o.actorPhoto);
+  if(!supplied||largePortrait&&largePortrait.url===supplied&&largePortrait.serial===o.serial)return;
+  cancelPortrait();
+  const image=new Image(),request={image,url:supplied,serial:o.serial,applied:false};
+  largePortrait=request;
+  image.onload=()=>{
+   if(largePortrait!==request||job!==o.id||serial!==o.serial||loading)return;
+   if(image.naturalWidth<1||image.naturalHeight<1||image.naturalWidth>8192||image.naturalHeight>8192)return;
+   if(!pic.hidden&&pic.naturalWidth>image.naturalWidth&&pic.naturalHeight>=image.naturalHeight)return;
+   request.applied=true;
+   pic.onload=()=>{if(largePortrait===request&&job===o.id&&serial===o.serial&&!loading){pic.hidden=false;reveal();portraits.set(o.actor,pic.src)}};
+   pic.src=supplied;
+  };
+  image.onerror=()=>{if(largePortrait===request)request.applied=false};
+  image.src=supplied;
+ }
  function upgrade(url,external,version){
   const active=job;
   const image=new Image();
@@ -85,7 +112,7 @@ const cinema=(()=>{
   if(remoteImage(o.backdrop)&&remote!==o.backdrop){remote=o.backdrop;upgrade(remote,true,0)}
   const changed=serial!==o.serial;
   if(changed){
-   serial=o.serial;
+   cancelPortrait();serial=o.serial;
    const picture=get('portrait');picture.hidden=true;picture.onload=null;picture.removeAttribute('src');
    get('deck-panel').className=serial%2?'odd':'even';
   }
@@ -100,6 +127,7 @@ const cinema=(()=>{
      pic.src=url;
     }
    }
+   upgradePortrait(o,pic);
   }
   if(changed||o.dates)set('actor-dates',o.dates);
   set('movie-name',o.title);set('movie-spec',o.details);
@@ -128,7 +156,7 @@ const cinema=(()=>{
   }
  }
  function clear(){
-  portraits.clear();serial=-1;modern=false;groupKey='';faces=[];piece=null;remote='';full=false;rev=0;
+  cancelPortrait();portraits.clear();serial=-1;modern=false;groupKey='';faces=[];piece=null;remote='';full=false;rev=0;
   if(get('lineup'))get('lineup').textContent='';
   if(get('deck')){
    get('deck').hidden=true;
@@ -143,7 +171,7 @@ const cinema=(()=>{
   for(let i=0;i<3;i++){get('star'+i).hidden=true;get('star-name'+i).textContent=''}
  }
  function retire(){
-  if(job)finished=[job,...finished.slice(0,9)];
+  cancelPortrait();if(job)finished=[job,...finished.slice(0,9)];
   job='';owner='';seq=0;clearTimeout(timer);
  }
  function hide(){
@@ -178,6 +206,7 @@ const cinema=(()=>{
     if(tile.hidden&&tile.src!==src)tile.src=src;return true;
    }
    if(o.slot===4&&(!modern||o.serial!==serial||!root.className.startsWith('feature page2')))return false;
+   if(o.slot===4&&largePortrait&&largePortrait.applied)return true;
    const img=o.slot===4?get('portrait'):o.slot===0?art:get('star-img'+(o.slot-1));
    img.onload=()=>{
     if(job!==o.id||o.slot===4&&o.serial!==serial)return;
