@@ -9,12 +9,10 @@ const tvBadge=el('tv-badge');
 let probeOwner='',probeId='',movieId='',locked=false,armed=false,lastReport=0,waitingAt=-1,waitCount=0,hadPlayback=false;
 const supportsBuffer=typeof manager.setMediaPlaybackInfoHandler==='function';
 const bufferChoices=[30,60,120,180,300,450,600];
-let configuredBuffer=-1,configuredFor='',mediaReady=false;
+let configuredBuffer=-1,configuredFor='',mediaReady=false,nativePeak=-1;
 const bufferOverlay=el('buffer-overlay');
-const tvReserve=typeof TVReserve==='function'?new TVReserve():null;
-let lastNativeAhead=-1;
 let overlayData=null,overlayAt=0,overlayHistory=[],lastTvAhead=-1,overlayPaint=0;
-const overlayColors=['#21dfed','#62ecc1','#bc9bff'];
+const overlayColors=['#68dfc7','#8ec2ff','#ffc078'];
 const overlayNumber=(v,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=0?Math.min(max,v):-1;
 function resetOverlay(){
  overlayData=null;overlayAt=0;overlayHistory=[];lastTvAhead=-1;overlayPaint=0;
@@ -34,71 +32,96 @@ function acceptOverlay(o,who){
  }
  renderOverlay(manager.getPlayerState(),true);return true;
 }
-const reserveText=v=>v<0?'—':clock(v);
+const reserveText=v=>v<0?'—':clock(v).replace(/^0(?=\d:)/,'');
 function renderOverlay(state,force=false){
  if(!bufferOverlay)return;
- const now=Date.now(),d=overlayData;
- const show=!!d&&(d.graphs||d.speeds)&&movieId&&['PLAYING','BUFFERING'].includes(state)&&!video.ended;
- bufferOverlay.hidden=!show;
- if(!show||(!force&&now-overlayPaint<1800)||typeof bufferOverlay.getContext!=='function')return;
- overlayPaint=now;
- d.reserve[2]=lastTvAhead<0?-1:lastTvAhead/1000;
- d.goals[2]=configuredFor===movieId?configuredBuffer:-1;
- const stale=now-overlayAt>6500,values=stale?[-1,-1,d.reserve[2]]:d.reserve,rates=stale?[-1,-1,-1]:d.rates;
- if(stale&&(!overlayHistory.length||now-overlayHistory[overlayHistory.length-1].at>=1800)){
-  overlayHistory.push({at:now,values:values.slice()});overlayHistory=overlayHistory.filter(v=>now-v.at<=60000).slice(-61);
- }
- const columns=(d.graphs?1:0)+(d.speeds?1:0),w=1600,h=75,panelW=w/columns;
- bufferOverlay.width=w;bufferOverlay.height=h;
- if(bufferOverlay.classList)bufferOverlay.classList.toggle('single',columns===1);
- const c=bufferOverlay.getContext('2d');if(!c)return;
- const l=({es:['Drive','Móvil','TV','Historial · último minuto','Velocidad · media de envío TV'],
-  ca:['Drive','Mòbil','TV','Historial · últim minut','Velocitat · mitjana d’enviament TV'],
-  en:['Drive','Phone','TV','History · last minute','Speed · TV send average']})[d.lang];
- const label=(s,x,y,color='#edf6ff',size=17,align='left')=>{
-  c.font='600 '+size+'px Arial';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y);
- };
- const line=(x,y,x2,y2,color,width=1)=>{
-  c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();
- };
- const panel=x=>{
-  c.fillStyle='rgba(4,17,30,.87)';c.fillRect(x+1,1,panelW-2,73);
-  c.strokeStyle='rgba(115,167,202,.55)';c.lineWidth=1;c.strokeRect(x+1,1,panelW-2,73);
- };
- let x=0;
- if(d.graphs){
-  panel(x);label(l[3],x+10,9,'#d8e6ee',14);
-  const cell=panelW/3;
-  for(let k=0;k<3;k++){
-   const gx=x+k*cell+9,gy=35,gw=cell-18,gh=34,max=Math.max(1,d.goals[k]>0?d.goals[k]:300,...overlayHistory.map(p=>p.values[k]));
-   label(l[k],gx,25,overlayColors[k],15);
-   label(reserveText(values[k])+(d.goals[k]>0?' / '+clock(d.goals[k]):''),gx+gw,25,'#edf6ff',16,'right');
-   line(gx,gy,gx+gw,gy,'#34536b');line(gx,gy+gh,gx+gw,gy+gh,'#34536b');
-   let active=false;c.beginPath();c.lineWidth=2;c.strokeStyle=overlayColors[k];
-   for(const p of overlayHistory){
-    const value=p.values[k];if(value<0){active=false;continue}
-    const px=gx+gw*Math.max(0,1-(now-p.at)/60000),py=gy+gh*(1-Math.min(1,value/max));
-    if(active)c.lineTo(px,py);else c.moveTo(px,py);active=true;
+ try{
+  const now=Date.now(),d=overlayData;
+  const show=!!d&&(d.graphs||d.speeds)&&movieId&&['PLAYING','BUFFERING'].includes(state)&&!video.ended;
+  bufferOverlay.hidden=!show;
+  if(!show||(!force&&now-overlayPaint<1800)||typeof bufferOverlay.getContext!=='function')return;
+  overlayPaint=now;
+  d.reserve[2]=lastTvAhead<0?-1:lastTvAhead/1000;
+  d.goals[2]=configuredFor===movieId?configuredBuffer:-1;
+  const stale=now-overlayAt>6500,values=stale?[-1,-1,d.reserve[2]]:d.reserve,rates=stale?[-1,-1,-1]:d.rates;
+  if(stale&&(!overlayHistory.length||now-overlayHistory[overlayHistory.length-1].at>=1800)){
+   overlayHistory.push({at:now,values:values.slice()});overlayHistory=overlayHistory.filter(v=>now-v.at<=60000).slice(-61);
+  }
+  // 1920-wide reference: safe area 77 px; 1574 px of indicators; 18 px
+  // gap; 174x74 original badge. At every screen width the baseline and height match.
+  const w=1574,h=74,gw=d.speeds?828:w,sw=d.graphs?722:w,sx=d.graphs?852:0;
+  if(bufferOverlay.width!==w)bufferOverlay.width=w;
+  if(bufferOverlay.height!==h)bufferOverlay.height=h;
+  const c=bufferOverlay.getContext('2d');if(!c)return;
+  c.clearRect(0,0,w,h);
+  const l=({es:['Drive','Móvil','TV'],ca:['Drive','Mòbil','TV'],en:['Drive','Phone','TV']})[d.lang];
+  function label(s,x,y,size,color='#eef5f7',weight=500,align='left'){
+   c.font=weight+' '+size+'px Arial, sans-serif';c.textBaseline='middle';c.textAlign=align;c.fillStyle=color;c.fillText(s,x,y);
+  }
+  function line(x1,y1,x2,y2,color,width=1){
+   c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();
+  }
+  function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+  function panel(x,width){
+   c.fillStyle='rgba(9,17,23,.82)';
+   // roundRect is not available on all older Cast receiver browser versions.
+   if(typeof c.roundRect==='function'){
+    c.beginPath();c.roundRect(x+.5,.5,width-1,h-1,7);c.fill();c.strokeStyle='rgba(215,230,237,.18)';c.lineWidth=1;c.stroke();
+   }else{c.fillRect(x,0,width,h);c.strokeStyle='rgba(215,230,237,.18)';c.lineWidth=1;c.strokeRect(x+.5,.5,width-1,h-1)}
+  }
+  if(d.graphs){
+   panel(0,gw);const cell=gw/3;
+   for(let k=0;k<3;k++){
+    const xx=k*cell+14,ww=cell-28,left=xx,right=xx+ww,top=33,bottom=h-10;
+    if(k)line(k*cell,12,k*cell,h-12,'rgba(226,237,243,.14)');
+    label(l[k],xx,17,16,'#c3d1d8',600);
+    const goal=d.goals[k]>0?' / '+reserveText(d.goals[k]):'';
+    c.font='500 15px Arial, sans-serif';const goalW=goal?c.measureText(goal).width:0;
+    if(goal)label(goal,right,17,15,'#a5bac6',500,'right');
+    label(reserveText(values[k]),right-goalW-(goal?8:0),17,21,k===2&&values[k]>=0&&d.goals[k]>0&&values[k]<d.goals[k]*.2?'#ffc078':'#f2f7fa',700,'right');
+    // Goal line is exactly the configured target; do not silently rescale it
+    // because an earlier sample exceeded the target. Unknown goal has no goal line.
+    const max=d.goals[k]>0?d.goals[k]:Math.max(1,...overlayHistory.map(p=>p.values[k]));
+    if(d.goals[k]>0)line(left,top,right,top,'rgba(205,223,231,.24)');
+    line(left,bottom,right,bottom,'rgba(205,223,231,.19)');
+    let runs=[],run=[];
+    for(const p of overlayHistory){
+     const value=p.values[k];if(value<0){if(run.length)runs.push(run);run=[];continue}
+     const px=left+(right-left)*Math.max(0,Math.min(1,1-(now-p.at)/60000));
+     run.push([px,bottom-(bottom-top)*Math.min(1,value/max)]);
+    }
+    if(run.length)runs.push(run);
+    for(const points of runs){
+     if(points.length>1&&typeof c.createLinearGradient==='function'){
+      const grad=c.createLinearGradient(0,top,0,bottom);grad.addColorStop(0,overlayColors[k]+'3c');grad.addColorStop(1,overlayColors[k]+'03');
+      c.beginPath();c.moveTo(points[0][0],bottom);for(const p of points)c.lineTo(p[0],p[1]);c.lineTo(points[points.length-1][0],bottom);c.closePath();c.fillStyle=grad;c.fill();
+     }
+     c.beginPath();for(let j=0;j<points.length;j++){const p=points[j];if(j)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1])}c.strokeStyle=overlayColors[k];c.lineWidth=2.3;c.lineJoin='round';c.lineCap='round';c.stroke();
+     if(values[k]>=0&&points===runs[runs.length-1])dot(points[points.length-1][0],points[points.length-1][1],2.7,overlayColors[k]);
+    }
    }
-   c.stroke();
   }
-  x+=panelW;
- }
- if(d.speeds){
-  panel(x);label(l[4],x+10,9,'#d8e6ee',14);
-  const cell=panelW/3;
-  for(let k=0;k<3;k++){
-   const start=x+cell*k+12,cx=start+29,cy=60,r=26,raw=rates[k];
-   const ratio=raw<0?0:raw/(raw+(k===1?1:3));
-   c.beginPath();c.arc(cx,cy,r,Math.PI,2*Math.PI);c.strokeStyle='#395569';c.lineWidth=4;c.stroke();
-   c.beginPath();c.arc(cx,cy,r,Math.PI,Math.PI*(1+ratio));c.strokeStyle=overlayColors[k];c.stroke();
-   if(raw>=0){const a=Math.PI*(1+ratio);line(cx,cy,cx+Math.cos(a)*r*.78,cy+Math.sin(a)*r*.78,'#f5faff',2)}
-   const tx=start+66;
-   label(l[k],tx,29,'#e0ebf2',15);
-   label(raw<0?'—':raw.toFixed(1)+(k===1?'×':' MB/s'),tx,45,overlayColors[k],18);
-   label(reserveText(values[k]),tx,61,'#edf6ff',15);
+  if(d.speeds){
+   panel(sx,sw);const cell=sw/3;
+   for(let k=0;k<3;k++){
+    const xx=sx+k*cell+14,raw=rates[k];
+    if(k)line(sx+k*cell,12,sx+k*cell,h-12,'rgba(226,237,243,.14)');
+    label(l[k],xx,18,16,'#c3d1d8',600);
+    const value=raw<0?'—':raw.toFixed(1),decimal=d.lang==='en'?value:value.replace('.',',');
+    label(decimal,xx,42,28,'#f3f7fa',700);
+    c.font='700 28px Arial, sans-serif';const n=c.measureText(decimal).width;
+    if(raw>=0)label(k===1?'×':'MB/s',xx+n+6,45,15,'#afc0c9');
+    const cx=sx+(k+1)*cell-44,cy=48,r=25;
+    // Explicit, readable scale with headroom when throughput grows.
+    const max=Math.max(k===1?4:10,Math.ceil(raw/(k===1?2:10))*(k===1?2:10)),progress=raw<0?0:Math.min(1,raw/max);
+    c.beginPath();c.arc(cx,cy,r,Math.PI,0);c.lineWidth=5;c.lineCap='round';c.strokeStyle='#40535f';c.stroke();
+    if(raw>=0){c.beginPath();c.arc(cx,cy,r,Math.PI,Math.PI*(1+progress));c.strokeStyle=overlayColors[k];c.stroke()}
+    for(let j=0;j<=4;j++){const a=Math.PI*(1+j/4);line(cx+Math.cos(a)*(r-8),cy+Math.sin(a)*(r-8),cx+Math.cos(a)*(r-4),cy+Math.sin(a)*(r-4),'rgba(217,232,241,.62)')}
+    if(raw>=0){const a=Math.PI*(1+progress);line(cx,cy,cx+Math.cos(a)*(r-7),cy+Math.sin(a)*(r-7),'#f5f8fb',1.8);dot(cx,cy,2.4,'#e6edf2')}
+    label('0',cx-r-2,61,10,'#99acb8',500,'center');label(String(max),cx+r+2,61,10,'#99acb8',500,'center');
+   }
   }
- }
+ }catch(ignored){bufferOverlay.hidden=true} // telemetry must never prevent playback
 }
 
 const validKey=id=>typeof id==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id);
@@ -120,9 +143,7 @@ function prepareBadge(id,who,enabled){
 function newMovie(data){
  movieId=data&&data.castery===1&&data.tvLayer===1&&validKey(data.layerId)?data.layerId:'';
  locked=!!movieId&&data.brandLocked===true;
- armed=false;lastReport=waitCount=0;waitingAt=-1;hadPlayback=false;mediaReady=false;resetOverlay();
- lastNativeAhead=-1;
- if(tvReserve)tvReserve.stop();
+ armed=false;lastReport=waitCount=0;waitingAt=-1;hadPlayback=false;mediaReady=false;nativePeak=-1;resetOverlay();
  if(tvBadge)tvBadge.hidden=true;
 }
 function showBadge(data,state){
@@ -149,19 +170,16 @@ function playbackReport(reason){
   }
   if(typeof video.getVideoPlaybackQuality==='function')dropped=video.getVideoPlaybackQuality().droppedVideoFrames;
  }catch(ignored){}
- lastNativeAhead=ahead;
- const measured=tvReserve?tvReserve.snapshot(video.currentTime,ahead):{ahead,nativeAhead:ahead,cacheAhead:0,cacheHits:0,reserveState:'disabled'};
- lastTvAhead=measured.ahead;
+ lastTvAhead=ahead;nativePeak=Math.max(nativePeak,ahead);
  if(reason==='waiting'&&hadPlayback&&!video.seeking&&!video.paused){
   waitCount++;waitingAt=ahead;
  }
  if(reason==='playing')hadPlayback=true;
  lastReport=now;
- answer(probeOwner,{castery:1,layerId:movieId,tvStats:1,...measured,waitCount,waitingAt,dropped,bufferTarget:configuredFor===movieId?configuredBuffer:-1});
+ answer(probeOwner,{castery:1,layerId:movieId,tvStats:1,ahead,nativeAhead:ahead,nativePeak,cacheAhead:0,cacheHits:0,reserveState:'disabled',waitCount,waitingAt,dropped,bufferTarget:configuredFor===movieId?configuredBuffer:-1});
 }
 for(const ev of ['waiting','playing','error','loadedmetadata','seeked'])video.addEventListener(ev,()=>playbackReport(ev));
-video.addEventListener('ended',()=>{if(tvBadge)tvBadge.hidden=true;if(tvReserve)tvReserve.stop();resetOverlay()});
-if(typeof window!=='undefined')window.addEventListener('pagehide',()=>{if(tvReserve)tvReserve.stop()});
+video.addEventListener('ended',()=>{if(tvBadge)tvBadge.hidden=true;resetOverlay()});
 
 function announce(state){
  const label=state?'Castery · '+state:'Castery';
@@ -262,7 +280,7 @@ video.addEventListener('emptied',resetStill);
 video.addEventListener('playing',resetStill);
 function refresh(){
  const state=manager.getPlayerState();
- showBadge(settings,state);playbackReport('tick');if(tvReserve){if(state==='IDLE'&&hadPlayback)tvReserve.stop();else tvReserve.tick(video.currentTime,lastNativeAhead,state)}renderOverlay(state);
+ showBadge(settings,state);playbackReport('tick');renderOverlay(state);
  const paused=state==='PAUSED'&&!video.ended;
  const show=paused&&settings.pause===true;
  if(show)freeze();else resetStill();
@@ -285,7 +303,7 @@ if(supportsBuffer)manager.setMediaPlaybackInfoHandler((request,defaults)=>{
  const hls=/mpegurl/i.test(media.contentType||'')||/\.m3u8(?:[?#]|$)/i.test(media.contentId||'');
  if(!hls||data.castery!==1||data.tvLayer!==1||!validKey(data.layerId)||
     data.layerId!==probeId||!bufferChoices.includes(data.tvBufferTarget))return defaults;
- const target=data.tvBufferTarget,resume=Math.min(12,Math.max(5,Math.round(target/8)));
+ const target=data.tvBufferTarget,resume=Math.min(20,Math.max(5,Math.round(target/6)));
  // Legacy HLS player: require a meaningful amount before resuming.
  // Shaka: request a forward target and hysteresis on rebuffer.
  const config=Object.assign(new cast.framework.PlaybackConfig(),defaults);
@@ -294,7 +312,7 @@ if(supportsBuffer)manager.setMediaPlaybackInfoHandler((request,defaults)=>{
  config.autoResumeNumberOfSegments=Math.max(2,Math.ceil(resume/4));
  const shaka=defaults.shakaConfig||{};
  config.shakaConfig={...shaka,streaming:{...(shaka.streaming||{}),
-  bufferingGoal:target,rebufferingGoal:resume,bufferBehind:5,segmentPrefetchLimit:2}};
+  bufferingGoal:target,rebufferingGoal:resume,bufferBehind:20}};
  configuredBuffer=target;configuredFor=data.layerId;
  return config;
 });
@@ -302,8 +320,7 @@ manager.setMessageInterceptor(cast.framework.messages.MessageType.LOAD,req=>{
  readyFaces.clear();resetStill();announce("");
  if(typeof cinema!=="undefined")cinema.load();
  const media=req.media||{};source=media.contentId||'';duration=media.duration||0;
- newMovie(media.customData);configure(media.customData);
- const d=media.customData||{};if(tvReserve&&movieId&&probeId===movieId&&bufferChoices.includes(d.tvBufferTarget))tvReserve.start(source,movieId,d.tvBufferTarget,d.tvReserveV2===1);return req;
+ newMovie(media.customData);configure(media.customData);return req;
 });
 ctx.addCustomMessageListener('urn:x-cast:com.urysoft.castery.display',event=>{
  let o=event.data;if(typeof o==='string')try{o=JSON.parse(o)}catch(e){return}
@@ -337,6 +354,17 @@ if(typeof cinema!=="undefined"){
  video.addEventListener('loadeddata',()=>{if(video.paused)cinema.playing()});
 }
 // Allow a short control-channel outage without disabling normal idle shutdown.
-ctx.start({maxInactivity:30,useShakaForHls:true});
+ctx.start({maxInactivity:30});
 announce('');
+// Retire only the experimental Castery worker; never register a new one.
+// Access can throw on older receivers. Playback already started independently.
+try{
+ const sw=typeof navigator!=='undefined'&&navigator.serviceWorker;
+ if(sw&&typeof sw.getRegistration==='function')sw.getRegistration().then(reg=>{
+  if(!reg||typeof reg.scope!=='string'||!reg.scope.endsWith('/apps/castery/receiver/'))return;
+  const active=reg.active||reg.waiting||reg.installing;
+  if(active&&typeof active.scriptURL==='string'&&/\/apps\/castery\/receiver\/reserve-sw\.js(?:\?|$)/.test(active.scriptURL)&&typeof reg.update==='function')return reg.update();
+ }).catch(()=>{});
+}catch(ignored){}
+
 setInterval(refresh,350);
