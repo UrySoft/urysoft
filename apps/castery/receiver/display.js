@@ -311,8 +311,13 @@ if(supportsBuffer)manager.setMediaPlaybackInfoHandler((request,defaults)=>{
  config.autoResumeDuration=resume;
  config.autoResumeNumberOfSegments=Math.max(2,Math.ceil(resume/4));
  const shaka=defaults.shakaConfig||{};
+ // Prioritize future video for long reserve goals. Keep a small amount of
+ // already-played media for decoder safety and short seeks; Shaka enforces
+ // its own segment-size minimum and actual SourceBuffer quota. This does
+ // not change codec, bitrate, quality, selected player or the forward goal.
+ const behind=target>=120?5:20;
  config.shakaConfig={...shaka,streaming:{...(shaka.streaming||{}),
-  bufferingGoal:target,rebufferingGoal:resume,bufferBehind:20}};
+  bufferingGoal:target,rebufferingGoal:resume,bufferBehind:behind}};
  configuredBuffer=target;configuredFor=data.layerId;
  return config;
 });
