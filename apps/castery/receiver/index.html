@@ -43,12 +43,16 @@ article div{min-width:0}article b{font-size:1.22vw}article small{font-size:1.1vw
 #launch i+i+i{animation-delay:.42s}
 @keyframes signal{0%,78%,100%{opacity:.28;transform:scale(.75)}35%{opacity:1;transform:scale(1.05)}}
 #tv-badge{position:absolute;z-index:4;right:4vw;bottom:5vh;width:9.12vw;height:auto;pointer-events:none}
+#buffer-overlay{position:absolute;z-index:4;right:15vw;bottom:5vh;width:39vw;height:auto;pointer-events:none;opacity:.94}
+#buffer-overlay.single{width:19.5vw}
+body.card #buffer-overlay{display:none!important}
 body.card #tv-badge{left:90.18vw;top:calc(10vh + 14.37vw);width:2.65vw;bottom:auto;right:auto}
 </style>
 <link href="intro.css?v=149c" rel="stylesheet">
 <body>
 <video class="castMediaElement" playsinline></video>
 <img id="tv-badge" hidden alt="UrySoft">
+<canvas id="buffer-overlay" hidden width="960" height="200" aria-label="Castery buffer telemetry"></canvas>
 <section id="pause" hidden>
 <canvas id="still" hidden></canvas>
 <img id="cover" hidden alt="">
@@ -60,7 +64,7 @@ body.card #tv-badge{left:90.18vw;top:calc(10vh + 14.37vw);width:2.65vw;bottom:au
  <img id="scene-art" alt="" hidden>
  <div class="shade"></div>
  <header><img src="../icon.png" alt=""><b>Castery</b><span>by UrySoft</span></header>
- <div id="launch"><i></i><i></i><i></i><span id="launch-label">Connecting to your phone…</span><small style="font-size:1.1vw;color:#b5cdd7">R163.82</small></div>
+ <div id="launch"><i></i><i></i><i></i><span id="launch-label">Connecting to your phone…</span><small style="font-size:1.1vw;color:#b5cdd7">R163.82b</small></div>
  <script>
   const tvLanguage=(navigator.language||'en').slice(0,2);
   document.getElementById('launch-label').textContent=tvLanguage==='es'?'Conectando con el móvil…':tvLanguage==='ca'?'Connectant amb el mòbil…':'Connecting to your phone…';
@@ -109,5 +113,5 @@ body.card #tv-badge{left:90.18vw;top:calc(10vh + 14.37vw);width:2.65vw;bottom:au
 </section>
 <script src="intro.js?v=149c"></script>
 <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
-<script src="display.js?v=16382"></script>
+<script src="display.js?v=16382b"></script>
 </body></html>
